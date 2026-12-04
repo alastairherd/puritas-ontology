@@ -8,7 +8,7 @@ I built the subject ontology to give myself a way through the collection. For de
 
 An AI agent can follow the same process. Give it a question and it can use the ontology and Scripture index to build a shortlist, then check the summaries and passages to explain which sources are worth reading and why.
 
-This repository contains the Astro catalogue and its build scripts. The [DuckDB release](https://github.com/alastairherd/puritas-ontology/releases/tag/v1.0.0) includes the full-text passage index, summaries, and subject classifications for local reading and analysis.
+This repository contains the Astro catalogue and its build scripts. [How the library was built](docs/how-it-was-built.md) explains each stage, the models used, and what the model work would have cost on the API. The [DuckDB release](https://github.com/alastairherd/puritas-ontology/releases/tag/v1.0.0) includes the full-text passage index, summaries, and subject classifications for local reading and analysis.
 
 ## From 393 million words to a shortlist
 
