@@ -20,9 +20,9 @@ The same steps apply to one work. *The Bruised Reed* runs to 37,603 words, its s
 
 ![The Bruised Reed condensed from 37,603 words to 509 summary words and six labels, with Assurance as its main subject](docs/data-model/condensing-one-work.svg)
 
-For a language model, the scale is clearer in tokens. The source text would fill about 513 context windows of 1 million tokens each, and Calvin's *Harmony of the Gospels* alone takes up one. The summaries would need about nine windows. The full subject classification, with every work's ID, title and author, fits in one window. That is why an AI agent starts with the ontology, then reads summaries and passages only for the works on its shortlist.
+For a language model, the scale is clearer in tokens. The source text would fill about 513 context windows of 1 million tokens each, and the whole King James Bible would take up about one. The library is roughly 490 King James Bibles long. *War and Peace* would fill about three quarters of a window. The summaries would need about nine windows. The full subject classification, with every work's ID, title and author, fits in one window. That is why an AI agent starts with the ontology, then reads summaries and passages only for the works on its shortlist.
 
-![513 squares for the source text, one of them matching Calvin's Harmony of the Gospels; nine squares for the summaries; and the ontology inside a single square](docs/data-model/context-windows.svg)
+![513 squares for the source text, one of them the size of the King James Bible; nine squares for the summaries; and the ontology inside a single square](docs/data-model/context-windows.svg)
 
 The [data model guide](docs/data-model/README.md#how-the-volumes-were-counted) explains how these figures were counted.
 
