@@ -1,0 +1,43 @@
+name: Sync GitLab mirror
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitlab-mirror
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Publish the GitLab tree
+        env:
+          GITLAB_MIRROR_SSH_KEY: ${{ secrets.GITLAB_MIRROR_SSH_KEY }}
+        run: |
+          scratch=$(mktemp -d)
+          trap 'rm -rf -- "$scratch"' EXIT
+          chmod 700 "$scratch"
+          test -n "$GITLAB_MIRROR_SSH_KEY"
+          printf '%s\n' "$GITLAB_MIRROR_SSH_KEY" > "$scratch/key"
+          chmod 600 "$scratch/key"
+          printf '%s\n' 'gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf' > "$scratch/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $scratch/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$scratch/known_hosts"
+
+          git clone --branch main git@gitlab.com:alastair26/puritas-ontology.git "$scratch/mirror"
+          python3 scripts/export_gitlab.py "$scratch/export"
+          rsync -a --delete --exclude=/.git/ "$scratch/export/" "$scratch/mirror/"
+
+          git -C "$scratch/mirror" add --all
+          if git -C "$scratch/mirror" diff --cached --quiet; then
+            exit 0
+          fi
+          git -C "$scratch/mirror" -c user.name="Puritan Library sync" \
+            -c user.email="puritas-ontology@users.noreply.gitlab.com" commit -m "Sync Puritan Library source"
+          git -C "$scratch/mirror" push origin main

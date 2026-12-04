@@ -1,0 +1,28 @@
+---
+import Library from '../layouts/Library.astro';
+import { getCatalog } from '../lib/catalog.mjs';
+import { human, path } from '../lib/paths.mjs';
+
+const { branches, topics } = getCatalog();
+---
+<Library title="Subjects" active="subjects/">
+  <h1>Subjects</h1>
+  <nav class="chip-list catalogue-stats" aria-label="Branches">
+    {branches.map((branch) => <a class="chip" href={`#${branch.id}`}>{branch.label}</a>)}
+  </nav>
+  {branches.map((branch) => (
+    <section class="catalogue-section" id={branch.id}>
+      <h2><a href={path('browse/', { branch: branch.id })}>{branch.label}</a></h2>
+      <p>{branch.description}</p>
+      <ul class="catalogue-list subject-list">
+        {topics.filter((topic) => topic.branch === branch.id).map((topic) => (
+          <li>
+            <h3><a href={path('browse/', { topic: topic.id })}>{human(topic.id)}</a></h3>
+            <p class="work-meta">{topic.works.toLocaleString('en-GB')} works</p>
+            <p>{topic.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Library>

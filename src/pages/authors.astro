@@ -1,0 +1,31 @@
+---
+import Library from '../layouts/Library.astro';
+import { authorSlug, getCatalog } from '../lib/catalog.mjs';
+import { path } from '../lib/paths.mjs';
+
+const { authors } = getCatalog();
+---
+<Library title="Authors" active="authors/">
+  <h1>Authors</h1>
+  <label class="catalogue-field">Find an author <input type="search" data-author-filter /></label>
+  <p data-author-count aria-live="polite">{authors.length.toLocaleString('en-GB')} authors</p>
+  <ul class="author-directory">
+    {authors.map((author) => <li data-author={author.name}><a href={path(`author/${authorSlug(author.name)}/`)}>{author.name}</a><span>{author.works.toLocaleString('en-GB')}</span></li>)}
+  </ul>
+</Library>
+<script>
+  import { normalize } from '../lib/search.mjs';
+  const filter = document.querySelector<HTMLInputElement>('[data-author-filter]')!;
+  const count = document.querySelector('[data-author-count]')!;
+  const authors = Array.from(document.querySelectorAll<HTMLElement>('[data-author]'), (node) => [node, normalize(node.dataset.author)] as const);
+
+  filter.addEventListener('input', () => {
+    const query = normalize(filter.value.trim());
+    let shown = 0;
+    for (const [node, name] of authors) {
+      node.hidden = !name.includes(query);
+      if (!node.hidden) shown += 1;
+    }
+    count.textContent = `${shown.toLocaleString()} ${shown === 1 ? 'author' : 'authors'}`;
+  });
+</script>

@@ -1,0 +1,161 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["duckdb==2.0.1"]
+# ///
+"""Export catalogue, summaries, and ontology metadata for the static website."""
+
+import argparse
+from collections import Counter, defaultdict
+from contextlib import closing
+from hashlib import file_digest
+import json
+from pathlib import Path
+import shutil
+import tempfile
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parents[1]
+RELEASE = "https://github.com/alastairherd/puritas-ontology/releases/download/v1.0.0/"
+DATABASES = {
+    "corpus": ("puritas.duckdb", "e75f54fb8ee3ee9bb688a721491f080ec441a46bd5ba2576aa805cbd608fcf3a"),
+    "summaries": ("puritas-summaries.duckdb", "3fbc4a8439a2b8a52a45ff8a8664e1e2d30ae3733ee260b4dba427443a9bb75a"),
+    "ontology": ("puritas-ontology.duckdb", "ebdc71a8dd99fa6984123010ac82dbcf3f630379e90c1be092a193fed720b102"),
+}
+
+
+def download(directory):
+    for name, digest in DATABASES.values():
+        print(f"Downloading {name}", flush=True)
+        path = directory / name
+        request = Request(RELEASE + name, headers={"User-Agent": "Puritas-Catalogue-Build"})
+        with urlopen(request, timeout=120) as source, path.open("wb") as output:
+            shutil.copyfileobj(source, output, length=1024 * 1024)
+        with path.open("rb") as source:
+            if file_digest(source, "sha256").hexdigest() != digest:
+                raise ValueError(f"SHA-256 mismatch for {name}")
+
+
+def rows(db, sql, params=()):
+    result = db.execute(sql, params)
+    names = [column[0] for column in result.description]
+    return [dict(zip(names, row)) for row in result.fetchall()]
+
+
+def grouped(db, sql, *, column=None):
+    groups = defaultdict(list)
+    for row in rows(db, sql):
+        key = row.pop("id")
+        groups[key].append(row[column] if column else row)
+    return groups
+
+
+def web_url(value):
+    if not value:
+        return None
+    try:
+        url = urlsplit(value)
+        return value if url.scheme in ("http", "https") and url.hostname else None
+    except ValueError:
+        return None
+
+
+def export(directory):
+    with closing(duckdb.connect(config={"threads": "2"})) as db:
+        for schema, (name, _) in DATABASES.items():
+            path = (directory / name).resolve(strict=True)
+            escaped_path = str(path).replace("'", "''")
+            db.execute(f"ATTACH '{escaped_path}' AS {schema} (READ_ONLY)")
+
+        works = rows(db, """
+            SELECT b.id, b.title, b.author, b.genre, b.eebo_url AS eebo, b.passages,
+                   coalesce(s.words, o.words) AS words, o.main_concept AS topic,
+                   o.main_branch AS branch, o.form, o.region, o.secondary,
+                   coalesce(m.one_line, o.one_line) AS description, m.overview, m.thesis,
+                   m.argument, m.confidence, m.warnings, c.missing_page_gaps AS gaps
+            FROM corpus.books b
+            LEFT JOIN ontology.works o ON o.book_id = b.id
+            LEFT JOIN summaries.books s ON s.book_id = b.id
+            LEFT JOIN summaries.summaries m ON m.book_id = b.id
+            LEFT JOIN corpus.book_completeness c ON c.book_id = b.id
+            ORDER BY lower(b.author), lower(b.title), b.id
+        """)
+        sections = grouped(db, """
+            SELECT book_id AS id, ordinal, heading, words, summary, key_points
+            FROM summaries.sections ORDER BY book_id, ordinal
+        """)
+        references = grouped(db, """
+            SELECT DISTINCT book_id AS id, ref, bible_book AS book, chapter
+            FROM summaries.book_scripture ORDER BY id, book, chapter, ref
+        """)
+        themes = grouped(db, """
+            SELECT DISTINCT book_id AS id, theme FROM summaries.book_themes ORDER BY id, theme
+        """, column="theme")
+        sources = grouped(db, """
+            SELECT DISTINCT book_id AS id, gap_ordinal AS gap, source_title AS title,
+                   source_url AS url, edition_note AS edition
+            FROM corpus.gap_supplements ORDER BY id, gap, url
+        """)
+        authors = rows(db, """
+            SELECT author AS name, count(*) AS works FROM corpus.books
+            WHERE nullif(trim(author), '') IS NOT NULL GROUP BY author ORDER BY lower(author), author
+        """)
+        branches = rows(db, """
+            SELECT branch AS id, label, description FROM ontology.branches ORDER BY ord
+        """)
+        topics = rows(db, """
+            SELECT c.concept AS id, c.branch, c.description, coalesce(s.works_any, 0) AS works
+            FROM ontology.concepts c LEFT JOIN ontology.concept_stats s USING (concept) ORDER BY c.ord
+        """)
+        profiles = grouped(db, """
+            SELECT author AS id, concept AS topic, works FROM ontology.author_concepts
+            WHERE weight > 0 QUALIFY row_number() OVER (PARTITION BY author ORDER BY weight DESC, concept) <= 8
+            ORDER BY author, weight DESC, concept
+        """)
+
+    branch_counts = Counter(work["branch"] for work in works)
+    for branch in branches:
+        branch["works"] = branch_counts[branch["id"]]
+    for author in authors:
+        author["topics"] = profiles[author["name"]]
+
+    for work in works:
+        book_id = work["id"]
+        work["eebo"] = web_url(work["eebo"])
+        work["sections"] = sections[book_id]
+        work["references"] = references[book_id]
+        work["themes"] = themes[book_id]
+        work["sources"] = [
+            {**source, "url": web_url(source["url"])} for source in sources[book_id]
+        ]
+
+    data = {
+        "works": works, "authors": authors, "branches": branches, "topics": topics,
+        "passages": sum(work["passages"] or 0 for work in works),
+    }
+    generated = ROOT / ".generated"
+    generated.mkdir(exist_ok=True)
+    pending = generated / "catalog.tmp"
+    with pending.open("w", encoding="utf-8") as output:
+        json.dump(data, output, ensure_ascii=False, separators=(",", ":"))
+    pending.replace(generated / "catalog.json")
+    print(f"Exported {len(works):,} works, {len(authors):,} authors, and {len(topics):,} subjects.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db-dir", type=Path, default=ROOT.parent)
+    parser.add_argument("--download", action="store_true")
+    args = parser.parse_args()
+    if args.download:
+        with tempfile.TemporaryDirectory(prefix="puritas-release-") as directory:
+            download(Path(directory))
+            export(Path(directory))
+    else:
+        export(args.db_dir)
+
+
+if __name__ == "__main__":
+    main()

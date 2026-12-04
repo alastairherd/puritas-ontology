@@ -1,0 +1,63 @@
+---
+import Library from '../layouts/Library.astro';
+import WorkList from '../components/WorkList.astro';
+import { getCatalog } from '../lib/catalog.mjs';
+import { human, path } from '../lib/paths.mjs';
+
+const { works, branches, topics } = getCatalog();
+const options = (field) => [...new Set(works.map((work) => work[field]).filter(Boolean))]
+  .sort((left, right) => human(left).localeCompare(human(right)));
+---
+<Library title="All works" active="browse/">
+  <h1>All works</h1>
+  <form class="catalogue-filters" method="get" action={path('browse/')} data-catalogue-form>
+    <label class="catalogue-field">Title or keyword <input type="search" name="q" maxlength="240" /></label>
+    <label class="catalogue-field">Author <input type="search" name="author" maxlength="240" /></label>
+    <label class="catalogue-field">Branch
+      <select name="branch"><option value="">All branches</option>
+        {branches.map((branch) => <option value={branch.id}>{branch.label}</option>)}
+      </select>
+    </label>
+    <label class="catalogue-field">Subject
+      <select name="topic"><option value="">All subjects</option>
+        {topics.map((topic) => <option value={topic.id}>{human(topic.id)}</option>)}
+      </select>
+    </label>
+    <label class="catalogue-field">Form
+      <select name="form"><option value="">All forms</option>
+        {options('form').map((value) => <option value={value}>{human(value)}</option>)}
+      </select>
+    </label>
+    <label class="catalogue-field">Region
+      <select name="region"><option value="">All regions</option>
+        {options('region').map((value) => <option value={value}>{human(value)}</option>)}
+      </select>
+    </label>
+    <div class="actions"><button class="button" type="submit">Apply filters</button><a href={path('browse/')}>Clear</a></div>
+  </form>
+  <p class="results-status" data-status role="status"></p>
+  <ul class="catalogue-list" data-results></ul>
+  <nav class="actions" aria-label="Catalogue pages" data-pager></nav>
+  <noscript><p>Enable JavaScript to apply filters, or browse works through the <a href={path('authors/')}>author directory</a>.</p><WorkList works={works.slice(0, 20)} /></noscript>
+</Library>
+<script>
+  import { filterCatalogue } from '../lib/search.mjs';
+  import { loadJSON, showError, showResults, workResult } from '../lib/results.mjs';
+
+  const params = new URLSearchParams(location.search);
+  const form = document.querySelector<HTMLFormElement>('[data-catalogue-form]')!;
+  for (const field of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]')) {
+    const value = params.get(field.name);
+    if (value !== null) field.value = value;
+  }
+
+  document.querySelector('[data-status]')!.textContent = 'Loading the catalogue…';
+  try {
+    const catalogue = await loadJSON('catalogue.json');
+    const matches = filterCatalogue(catalogue, params);
+    await showResults(matches.length, (start, end) => matches.slice(start, end).map(workResult), params, 'browse/');
+  } catch (error) {
+    console.error(error);
+    showError('The catalogue could not be loaded. Reload the page to try again.');
+  }
+</script>

@@ -1,0 +1,40 @@
+---
+import Library from '../layouts/Library.astro';
+import SearchForm from '../components/SearchForm.astro';
+import WorkList from '../components/WorkList.astro';
+import { getCatalog } from '../lib/catalog.mjs';
+import { path } from '../lib/paths.mjs';
+
+const { works, branches, topics, authors } = getCatalog();
+const featuredTitles = [
+  ['Richard Sibbes', 'The Bruised Reed'],
+  ['John Owen', 'Of the Mortification of sin in Believers'],
+  ['Thomas Watson', 'A Divine Cordial'],
+];
+const featured = featuredTitles.map(([author, title]) => works.find((work) => work.author === author && work.title.toLowerCase() === title.toLowerCase())).filter(Boolean);
+---
+<Library active="">
+  <section class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">Project Puritas catalogue</p>
+      <h1>Puritan Library</h1>
+      <p class="hero-description">Explore early modern theology through its authors, works, subjects, and Scripture references.</p>
+      <SearchForm />
+      <div class="shortcuts"><span>Try</span>
+        <a class="chip" href={path('search/', { mode: 'works', q: 'mortification' })}>Mortification</a>
+        <a class="chip" href={path('search/', { mode: 'scripture', q: 'Romans 8' })}>Romans 8</a>
+        <a class="chip" href={path('browse/', { topic: 'assurance' })}>Assurance</a>
+      </div>
+    </div>
+  </section>
+  <p class="catalogue-stats">{works.length.toLocaleString('en-GB')} works · {authors.length.toLocaleString('en-GB')} authors · {topics.length} subjects</p>
+  <section class="catalogue-section">
+    <h2>Explore by subject</h2>
+    <ul class="branch-links">
+      {branches.map((branch) => (
+        <li><a href={path('browse/', { branch: branch.id })}><strong>{branch.label}</strong><span>{branch.works.toLocaleString('en-GB')} works</span></a></li>
+      ))}
+    </ul>
+  </section>
+  {featured.length > 0 && <section class="catalogue-section"><h2>Selected works</h2><WorkList works={featured} /></section>}
+</Library>

@@ -1,0 +1,36 @@
+---
+import { path, release } from '../lib/paths.mjs';
+import '../styles/library.css';
+
+const { title, active, description = 'Search and browse the Project Puritas catalogue, summaries and subject ontology.' } = Astro.props;
+const links = [
+  ['Explore', ''], ['Search', 'search/'], ['Subjects', 'subjects/'],
+  ['Authors', 'authors/'], ['All works', 'browse/'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title ? `${title} · Puritan Library` : 'Puritan Library'}</title>
+    <link rel="icon" href={path('assets/icon.png')} type="image/png" />
+  </head>
+  <body style={`--folio-image: url("${path('assets/folio.webp')}")`}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href={path()}><img src={path('assets/icon.png')} width="34" height="34" alt="" />Puritan Library</a>
+        <nav aria-label="Library">
+          {links.map(([label, route]) => <a href={path(route)} aria-current={active === route ? 'page' : undefined}>{label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="wrap site-footer">
+      <span>Puritan Library</span>
+      <span><a href={release}>Download the DuckDB datasets</a></span>
+    </footer>
+  </body>
+</html>

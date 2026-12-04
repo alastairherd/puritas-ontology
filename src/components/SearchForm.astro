@@ -1,0 +1,16 @@
+---
+import { path } from '../lib/paths.mjs';
+---
+<form class="search-form" action={path('search/')} method="get" data-search-form>
+  <label class="search-select">
+    <span class="sr-only">Search within</span>
+    <select name="mode">
+      <option value="works">Works</option>
+      <option value="sections">Sections</option>
+      <option value="scripture">Scripture</option>
+    </select>
+  </label>
+  <label class="sr-only" for="search-query">Search the library</label>
+  <input id="search-query" name="q" type="search" required maxlength="240" placeholder="Title, author, topic or Bible reference" />
+  <button class="button button-search" type="submit">Search</button>
+</form>

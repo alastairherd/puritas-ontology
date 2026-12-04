@@ -1,0 +1,14 @@
+---
+import { human, path } from '../lib/paths.mjs';
+
+const { works } = Astro.props;
+---
+<ul class="catalogue-list">
+  {works.map((work) => (
+    <li>
+      <h3><a href={path(`work/${work.id}/`)}>{work.title}</a></h3>
+      <p class="work-meta">{[work.author, human(work.topic), human(work.form)].filter(Boolean).join(' · ')}</p>
+      {work.description && <p>{work.description}</p>}
+    </li>
+  ))}
+</ul>

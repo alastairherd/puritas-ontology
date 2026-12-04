@@ -1,0 +1,39 @@
+---
+import Library from '../../../layouts/Library.astro';
+import EditionLinks from '../../../components/EditionLinks.astro';
+import { getCatalog, textList } from '../../../lib/catalog.mjs';
+import { eeboFullText, path } from '../../../lib/paths.mjs';
+
+export function getStaticPaths() {
+  return getCatalog().works.filter((work) => work.sections.length).map((work) => ({
+    params: { id: work.id },
+    props: { work },
+  }));
+}
+const { work } = Astro.props;
+---
+<Library title={`Section summaries · ${work.title}`}>
+  <p class="breadcrumb"><a href={path(`work/${work.id}/`)}>{work.title}</a></p>
+  <h1>Section summaries</h1>
+  <article data-pagefind-body>
+    <span data-pagefind-filter="kind:sections" hidden></span>
+    <h2 data-pagefind-meta="title">{work.title}</h2>
+    {work.author && <p data-pagefind-meta="author" class="work-meta">{work.author}</p>}
+    <div class="actions" data-pagefind-ignore><EditionLinks work={work} /></div>
+    <ol class="catalogue-list">
+      {work.sections.map((section) => {
+        const points = textList(section.key_points);
+        const heading = section.heading?.trim();
+        const source = work.eebo && heading && !/^(part|section) \d+$/i.test(heading)
+          ? eeboFullText(work.eebo, heading) : undefined;
+        return <li>
+          <h3 id={`section-${section.ordinal}`}>{section.heading || `Section ${section.ordinal}`}</h3>
+          {section.words > 0 && <p class="work-meta" data-pagefind-ignore>{section.words.toLocaleString('en-GB')} words</p>}
+          {section.summary && <p>{section.summary}</p>}
+          {points.length > 0 && <ul>{points.map((point) => <li>{point}</li>)}</ul>}
+          {source && <p data-pagefind-ignore><a href={source}>Find this heading in the EEBO text</a></p>}
+        </li>;
+      })}
+    </ol>
+  </article>
+</Library>

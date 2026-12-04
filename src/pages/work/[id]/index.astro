@@ -1,0 +1,70 @@
+---
+import Library from '../../../layouts/Library.astro';
+import EditionLinks from '../../../components/EditionLinks.astro';
+import { authorSlug, getCatalog, textList } from '../../../lib/catalog.mjs';
+import { human, path } from '../../../lib/paths.mjs';
+
+export function getStaticPaths() {
+  return getCatalog().works.map((work) => ({ params: { id: work.id }, props: { work } }));
+}
+const { work } = Astro.props;
+const { branches } = getCatalog();
+const tags = [...new Set([work.topic, ...(work.secondary ?? [])].filter(Boolean))];
+const warnings = textList(work.warnings);
+const references = [...new Map(work.references.filter(({ ref }) => ref).map((item) => [item.ref, item])).values()];
+---
+<Library title={work.title} description={work.description ?? undefined}>
+  <p class="breadcrumb"><a href={path('browse/')}>All works</a></p>
+  <article data-pagefind-body>
+    <span data-pagefind-filter="kind:works" hidden></span>
+    <h1 data-pagefind-meta="title" data-pagefind-weight="8">{work.title}</h1>
+    <p class="catalogue-stats work-meta">
+      {work.author && <a data-pagefind-meta="author" data-pagefind-weight="5" href={path(`author/${authorSlug(work.author)}/`)}>{work.author}</a>}
+      {work.form && ` · ${human(work.form)}`}
+      {work.words && ` · ${work.words.toLocaleString('en-GB')} words`}
+      {work.passages > 0 && ` · ${work.passages.toLocaleString('en-GB')} passages`}
+    </p>
+    <div class="actions" data-pagefind-ignore>
+      {work.sections.length > 0 && <a class="button" href={path(`work/${work.id}/sections/`)}>Section summaries</a>}
+      <EditionLinks work={work} />
+    </div>
+    <div class="detail-grid">
+      <div class="detail-panel">
+        <h2>Summary</h2>
+        {work.description && <p class="lead" data-pagefind-weight="2">{work.description}</p>}
+        {[['Overview', work.overview], ['Thesis', work.thesis], ['Argument', work.argument]].map(([label, content]) => content && (
+          <section class="summary-block"><h3>{label}</h3><p>{content}</p></section>
+        ))}
+        {!work.description && !work.overview && !work.thesis && !work.argument && <p>A summary is unavailable for this work.</p>}
+        {(work.confidence || warnings.length > 0) && <details data-pagefind-ignore>
+          <summary>Summary notes</summary>
+          {work.confidence && <p>Confidence {work.confidence}</p>}
+          {warnings.length > 0 && <ul>{warnings.map((warning) => <li>{warning}</li>)}</ul>}
+        </details>}
+      </div>
+      <aside class="detail-aside">
+        {tags.length > 0 && <section>
+          <h2>Subjects</h2>
+          <div class="chip-list">
+            {work.branch && <a class="chip" href={path('browse/', { branch: work.branch })}>{branches.find((branch) => branch.id === work.branch)?.label ?? human(work.branch)}</a>}
+            {tags.map((topic) => <a class="chip" href={path('browse/', { topic })}>{human(topic)}</a>)}
+          </div>
+        </section>}
+        {work.themes.length > 0 && <section><h2>Themes</h2><div class="chip-list">
+          {work.themes.map((theme) => <span class="chip static-chip">{theme}</span>)}
+        </div></section>}
+        {references.length > 0 && <section><h2>Scripture</h2><div class="chip-list">
+          {references.map(({ ref, book, chapter }) => <a class="chip" href={path('search/', { mode: 'scripture', q: [book, chapter].filter(Boolean).join(' ') || ref })}>{ref}</a>)}
+        </div></section>}
+        {(work.gaps > 0 || work.sources.length > 0) && <section data-pagefind-ignore>
+          <h2>Source notes</h2>
+          {work.gaps > 0 && <p>{work.gaps} missing-page {work.gaps === 1 ? 'gap' : 'gaps'} flagged in this edition.</p>}
+          {work.sources.length > 0 && <ul class="source-list">{work.sources.map((source) => <li>
+            {source.url ? <a href={source.url}>{source.title || `Source for gap ${source.gap}`}</a> : (source.title || `Gap ${source.gap}`)}
+            {source.edition && <p>{source.edition}</p>}
+          </li>)}</ul>}
+        </section>}
+      </aside>
+    </div>
+  </article>
+</Library>

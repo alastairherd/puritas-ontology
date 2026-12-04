@@ -1,0 +1,13 @@
+deploy-pages:
+  image: node:24-bookworm
+  script:
+    - apt-get update && apt-get install -y python3 python3-venv
+    - python3 -m venv /tmp/puritas-build
+    - /tmp/puritas-build/bin/pip install duckdb==2.0.1
+    - npm ci
+    - /tmp/puritas-build/bin/python scripts/export_catalog.py --download
+    - PAGES_URL="$CI_PAGES_URL" npm run build
+  pages:
+    publish: dist
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

@@ -1,0 +1,68 @@
+# Puritan Library
+
+When I found the Project Puritas collection, I was excited to have thousands of early modern theological works in one place. Then I wondered where to start. Reading the whole collection would be a full-time job for well over a decade.
+
+I built the subject ontology to give myself a way through the collection. For devotional reading or theological research, I can start with a question about assurance or a chapter like Romans 8, find relevant works even when I have no title in mind, and use the summaries to decide where to read more.
+
+An AI agent can follow the same process. Give it a question and it can use the ontology and Scripture index to build a shortlist, then check the summaries and passages to explain which sources are worth reading and why.
+
+This repository contains the Astro catalogue and its build scripts. The [DuckDB release](https://github.com/alastairherd/puritas-ontology/releases/tag/v1.0.0) includes the full-text passage index, summaries, and subject classifications for local reading and analysis.
+
+See [how the library data fits together](docs/data-model.md) for diagrams showing how the three databases describe a work and how to find its original text.
+
+## Download the databases
+
+| File | Size | Contents |
+| --- | ---: | --- |
+| [puritas.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v1.0.0/puritas.duckdb) | 1.67 GB | Catalogue, full-text passage index, completeness audit, and recovered gap material |
+| [puritas-summaries.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v1.0.0/puritas-summaries.duckdb) | 129.77 MB | Work and section summaries, themes, and Scripture references |
+| [puritas-ontology.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v1.0.0/puritas-ontology.duckdb) | 11.81 MB | Subject branches and concepts, work classifications, and author profiles |
+
+Download all three with GitHub CLI, or use the individual links above.
+
+```sh
+gh release download v1.0.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir ./databases
+```
+
+Open a file read-only with DuckDB. For example, using [uv](https://docs.astral.sh/uv/) and the DuckDB version used for the snapshot:
+
+```sh
+uv run --with duckdb==2.0.1 python -c 'import duckdb; db = duckdb.connect("databases/puritas-ontology.duckdb", read_only=True); print(db.sql("SELECT branch, label FROM branches ORDER BY ord").fetchall())'
+```
+
+The [Project Puritas source collection](https://drive.google.com/drive/folders/1A4I48vrLiXQoqRW4q0OAWtktVc3oxfhb) provides the source editions. The subject classifications and summaries are generated research aids.
+
+## Use the library with an AI agent
+
+Give your agent the [research guide](AGENTS.md) and access to the downloaded databases. The guide shows how to go from a research question to a shortlist and verify sources. The [query tool](scripts/query_library.py) returns JSON for subjects, matching works, summaries, and passages. For example:
+
+```sh
+uv run --script scripts/query_library.py works --concept assurance --scripture-book romans --chapter 8
+```
+
+## Build the Astro catalogue
+
+Use Node.js 22.12 or later, npm, and uv. Run from the root of this repository:
+
+```sh
+npm ci
+npm run data:release
+npm run build
+npm run preview
+```
+
+`data:release` downloads the three pinned release assets, verifies their SHA-256 checksums, and exports the data Astro uses. It needs about 1.82 GB of temporary download space. If you have already downloaded the files, you can reuse them:
+
+```sh
+npm run data:local -- --db-dir ./databases
+```
+
+In the original Puritan Library workspace, the Astro checkout sits alongside the three databases, so `npm run data:local` finds them in its parent directory. Use `npm run dev` for development and `npm run build && npm run preview` to test the generated Pagefind index. Re-run the export and build to update the catalogue.
+
+Astro renders the catalogue, author pages, and summaries into `dist/`. Work and section search use Pagefind, while Scripture lookup and catalogue filters run in the browser. The site includes source links and recovery notes. For original passage reading, full-text search, and recovered passage text, use `puritas.duckdb` with DuckDB or the original local Python app.
+
+## Deploy to Pages
+
+- **GitHub Pages.** In **Settings → Pages**, choose **GitHub Actions** as the source. Then run **Deploy to GitHub Pages** from the **Actions** tab. The workflow reads the site's URL so links work under the repository path or on a custom domain.
+- **GitLab Pages.** Push or mirror the repository to GitLab. The included `.gitlab-ci.yml` builds the default branch and publishes `dist/` using the assigned Pages URL.
+- **Other static hosts.** Set `PAGES_URL` to the full public URL, including any base path, when running `npm run build`. Upload `dist/` to the host. Omit the variable when building for a site's root.

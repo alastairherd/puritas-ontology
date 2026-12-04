@@ -1,0 +1,8 @@
+---
+import Library from '../layouts/Library.astro';
+import { path } from '../lib/paths.mjs';
+---
+<Library title="Page not found">
+  <h1>Page not found</h1>
+  <p class="catalogue-stats"><a href={path('browse/')}>Browse the catalogue</a></p>
+</Library>

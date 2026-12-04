@@ -1,0 +1,27 @@
+---
+import Library from '../../layouts/Library.astro';
+import WorkList from '../../components/WorkList.astro';
+import { authorSlug, getCatalog } from '../../lib/catalog.mjs';
+import { human, path } from '../../lib/paths.mjs';
+
+export function getStaticPaths() {
+  const { authors, works } = getCatalog();
+  const byAuthor = Map.groupBy(works, (work) => work.author);
+  return authors.map((author) => ({
+    params: { slug: authorSlug(author.name) },
+    props: { author, works: byAuthor.get(author.name) ?? [] },
+  }));
+}
+const { author, works } = Astro.props;
+---
+<Library title={author.name}>
+  <p class="breadcrumb"><a href={path('authors/')}>Authors</a></p>
+  <h1>{author.name}</h1>
+  {author.topics.length > 0 && <section class="catalogue-section">
+    <h2>Subjects</h2>
+    <div class="chip-list catalogue-stats">
+      {author.topics.map(({ topic, works }) => <a class="chip" href={path('browse/', { author: author.name, topic })}>{human(topic)} · {works}</a>)}
+    </div>
+  </section>}
+  <section class="catalogue-section"><h2>Works ({works.length})</h2><WorkList works={works} /></section>
+</Library>
