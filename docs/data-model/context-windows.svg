@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
   <title id="title">The library measured in 1 million token context windows</title>
-  <desc id="desc">Each small square is one 1 million token context window. The source text is about 513 million tokens, or 513 squares. The King James Bible, at about 1.05 million tokens, fills about one square, and War and Peace about three quarters of one. The summaries are about 9 million tokens, or nine squares. The subject ontology, with titles, authors and work IDs, is about 400,000 tokens and fits inside a single square.</desc>
+  <desc id="desc">Each small square is one 1 million token context window. The source text is about 513 million tokens, or 513 squares. The King James Bible, at about 1.05 million tokens, fills about one square. The summaries are about 9 million tokens, or nine squares. The subject ontology, with titles, authors and work IDs, is about 400,000 tokens and fits inside a single square.</desc>
   <style>
     svg { font-family: system-ui, sans-serif; color: #172c32; }
     .canvas { fill: #f4f7f6; }
@@ -551,10 +551,10 @@
   </g>
   <rect class="window" x="24" y="348" width="12" height="12" rx="1.5"/>
   <text x="44" y="359" class="callout">One window ≈ the King James Bible</text>
-  <text x="44" y="381" class="secondary">About 1.05 million tokens. War and Peace is about 770,000.</text>
+  <text x="44" y="381" class="secondary">About 1.05 million tokens</text>
 
   <text x="24" y="420" class="label">SUMMARIES</text>
-  <rect class="summary" x="24" y="446" width="12" height="12" rx="1.5"/>
+  <rect class="window" x="24" y="446" width="12" height="12" rx="1.5"/>
     <rect class="summary" x="38" y="446" width="12" height="12" rx="1.5"/>
     <rect class="summary" x="52" y="446" width="12" height="12" rx="1.5"/>
     <rect class="summary" x="66" y="446" width="12" height="12" rx="1.5"/>
@@ -571,6 +571,5 @@
   <text x="48" y="530" class="big">About 400,000 tokens: fits in one window</text>
   <text x="48" y="554" class="secondary">Every work’s labels, with its ID, title and author</text>
 
-  <text x="24" y="598" class="note">Token counts use the open o200k tokenizer, about 1.3 tokens a word for this</text>
-  <text x="24" y="616" class="note">corpus. Other models’ tokenizers count somewhat differently.</text>
+  <text x="24" y="608" class="note">Counted with the o200k tokenizer, about 1.3 tokens a word.</text>
 </svg>
