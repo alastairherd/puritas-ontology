@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="366" viewBox="0 0 520 366" role="img" aria-labelledby="title desc">
+  <title id="title">Two searches combined by work ID</title>
+  <desc id="desc">Example results for the main topic Assurance include Crumbs of Comfort and The Bruised Reed. Results for Romans 8 include A Divine Cordial and The Bruised Reed. Only The Bruised Reed occurs in both example lists.</desc>
+  <style>
+    svg { font-family: system-ui, sans-serif; color: #172c32; }
+    .canvas { fill: #f4f7f6; }
+    .body { fill: #fff; }
+    .head { fill: #244c49; }
+    .heading { fill: #fff; font-size: 15px; font-weight: 700; letter-spacing: .7px; }
+    .title { fill: currentColor; font-size: 24px; font-weight: 700; }
+    .query { fill: currentColor; font-size: 21px; font-weight: 700; }
+    .value { fill: currentColor; font-size: 17px; }
+    .secondary { fill: #41585d; font-size: 16px; }
+    .match { fill: #e3f0eb; }
+    .key { fill: #205647; font: 14px ui-monospace, monospace; font-weight: 700; }
+    .rule { stroke: #5d8078; fill: none; stroke-width: 2; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #eaf5f2; }
+      .canvas { fill: #132127; }
+      .body { fill: #1d3138; }
+      .head { fill: #2b5752; }
+      .secondary { fill: #bfd5d6; }
+      .match { fill: #2b4942; }
+      .key { fill: #c2f1d9; }
+      .rule { stroke: #85a9a0; }
+    }
+  </style>
+  <rect class="canvas" width="520" height="366" rx="16"/>
+  <text x="24" y="38" class="title">Find works that match both</text>
+  <text x="24" y="63" class="secondary">Two example results from each search</text>
+  <path class="rule" d="M134 227V241H386V227 M260 241V261 M254 255L260 261L266 255"/>
+  <g transform="translate(24 82)">
+    <rect class="body" width="228" height="144" rx="10"/>
+    <path class="head" d="M10 0H218Q228 0 228 10V33H0V10Q0 0 10 0Z"/>
+    <text x="13" y="22" class="heading">MAIN TOPIC</text>
+    <text x="13" y="61" class="query">Assurance</text>
+    <text x="13" y="91" class="value">Crumbs of Comfort</text>
+    <rect class="match" x="8" y="103" width="212" height="31" rx="5"/>
+    <text x="13" y="124" class="value">The Bruised Reed</text>
+    <text x="211" y="124" class="key" text-anchor="end">1rB0…</text>
+  </g>
+  <g transform="translate(268 82)">
+    <rect class="body" width="228" height="144" rx="10"/>
+    <path class="head" d="M10 0H218Q228 0 228 10V33H0V10Q0 0 10 0Z"/>
+    <text x="13" y="22" class="heading">SCRIPTURE REFERENCE</text>
+    <text x="13" y="61" class="query">Romans 8</text>
+    <text x="13" y="91" class="value">A Divine Cordial</text>
+    <rect class="match" x="8" y="103" width="212" height="31" rx="5"/>
+    <text x="13" y="124" class="value">The Bruised Reed</text>
+    <text x="211" y="124" class="key" text-anchor="end">1rB0…</text>
+  </g>
+  <g transform="translate(24 269)">
+    <rect class="body" width="472" height="74" rx="10"/>
+    <text x="14" y="28" class="query">The Bruised Reed</text>
+    <text x="14" y="53" class="secondary">Work ID 1rB0… appears in both searches.</text>
+  </g>
+</svg>

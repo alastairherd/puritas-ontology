@@ -8,7 +8,17 @@ An AI agent can follow the same process. Give it a question and it can use the o
 
 This repository contains the Astro catalogue and its build scripts. The [DuckDB release](https://github.com/alastairherd/puritas-ontology/releases/tag/v1.0.0) includes the full-text passage index, summaries, and subject classifications for local reading and analysis.
 
-See [how the library data fits together](docs/data-model.md) for diagrams showing how the three databases describe a work and how to find its original text.
+## How the data fits together
+
+Each work has a unique ID. The text database stores the catalogue entry and original passages. The summaries file describes the work and its sections, and the subject ontology records what the work is about. All three use the same ID, shortened to `1rB0…` in this example.
+
+![Three database records for The Bruised Reed, connected by the same work ID](docs/data-model/work-records.svg)
+
+Say you want works about **assurance** that refer to **Romans 8**. The library looks up each condition in a different table and keeps the work IDs present in both sets of results. Here is a sample from the released data.
+
+![Sample results for Assurance and Romans 8, with The Bruised Reed appearing in both lists](docs/data-model/shortlist.svg)
+
+The [table diagrams and runnable DuckDB example](docs/data-model/README.md) show how those lookups work and how a section points to the original passages.
 
 ## Download the databases
 

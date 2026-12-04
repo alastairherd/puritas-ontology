@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="468" viewBox="0 0 680 468" role="img" aria-labelledby="title desc">
+  <title id="title">Which tables connect across the three files</title>
+  <desc id="desc">The books table joins on id to the work ID fields in passages, summaries, sections, book_scripture, and work_concepts. Topic assignments link to concepts by concept, and concepts link to broader branches by branch.</desc>
+  <style>
+    svg { font-family: system-ui, sans-serif; color: #172c32; }
+    .canvas { fill: #f4f7f6; }
+    .body { fill: #fff; }
+    .head { fill: #244c49; }
+    .heading { fill: #fff; font-size: 15px; font-weight: 700; letter-spacing: .4px; }
+    .title { fill: currentColor; font-size: 24px; font-weight: 700; }
+    .label { fill: currentColor; font-size: 16px; }
+    .code { fill: currentColor; font: 15px ui-monospace, monospace; font-weight: 700; }
+    .secondary { fill: #41585d; font-size: 14px; }
+    .rule { fill: none; stroke: #5d8078; stroke-width: 1.7; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #eaf5f2; }
+      .canvas { fill: #132127; }
+      .body { fill: #1d3138; }
+      .head { fill: #2b5752; }
+      .secondary { fill: #bfd5d6; }
+      .rule { stroke: #85a9a0; }
+    }
+  </style>
+  <rect class="canvas" width="680" height="468" rx="16"/>
+  <text x="22" y="37" class="title">Which tables connect?</text>
+  <rect class="body" x="199" y="55" width="282" height="79" rx="8"/>
+  <path class="head" d="M207 55H473Q481 55 481 63V84H199V63Q199 55 207 55Z"/>
+  <text x="212" y="75" class="heading">CATALOGUE · puritas.duckdb</text>
+  <text x="212" y="106" class="code">books</text>
+  <text x="212" y="124" class="secondary">id · title · author</text>
+
+  <path class="rule" d="M340 134V144 M340 166V178 M121 178H559 M121 178V191 M340 178V191 M559 178V191"/>
+  <text x="340" y="160" text-anchor="middle" class="label">Match books.id with book_id</text>
+
+  <g transform="translate(18 191)">
+    <rect class="body" width="206" height="151" rx="8"/>
+    <path class="head" d="M8 0H198Q206 0 206 8V31H0V8Q0 0 8 0Z"/>
+    <text x="12" y="21" class="heading">TEXT</text>
+    <text x="12" y="60" class="code">passages</text>
+    <text x="12" y="82" class="secondary">book_id · ordinal · text</text>
+    <text x="12" y="115" class="label">One work has many</text>
+    <text x="12" y="136" class="label">numbered passages.</text>
+  </g>
+  <g transform="translate(237 191)">
+    <rect class="body" width="206" height="264" rx="8"/>
+    <path class="head" d="M8 0H198Q206 0 206 8V31H0V8Q0 0 8 0Z"/>
+    <text x="12" y="21" class="heading">SUMMARIES</text>
+    <text x="12" y="60" class="code">summaries</text>
+    <text x="12" y="82" class="secondary">book_id · overview</text>
+    <text x="12" y="112" class="code">sections</text>
+    <text x="12" y="134" class="secondary">book_id · ordinal</text>
+    <text x="12" y="154" class="secondary">first_passage</text>
+    <text x="12" y="174" class="secondary">last_passage</text>
+    <text x="12" y="204" class="code">book_scripture</text>
+    <text x="12" y="226" class="secondary">book_id</text>
+    <text x="12" y="246" class="secondary">bible_book · chapter</text>
+  </g>
+  <g transform="translate(456 191)">
+    <rect class="body" width="206" height="90" rx="8"/>
+    <path class="head" d="M8 0H198Q206 0 206 8V31H0V8Q0 0 8 0Z"/>
+    <text x="12" y="21" class="heading">SUBJECT ONTOLOGY</text>
+    <text x="12" y="59" class="code">work_concepts</text>
+    <text x="12" y="80" class="secondary">book_id · concept · role</text>
+    <path class="rule" d="M103 90V109 M98 104L103 109L108 104 M103 168V187 M98 182L103 187L108 182"/>
+    <rect class="body" y="109" width="206" height="59" rx="8"/>
+    <text x="12" y="133" class="code">concepts</text>
+    <text x="12" y="154" class="secondary">concept · branch</text>
+    <rect class="body" y="187" width="206" height="60" rx="8"/>
+    <text x="12" y="211" class="code">branches</text>
+    <text x="12" y="232" class="secondary">branch · label</text>
+  </g>
+</svg>
