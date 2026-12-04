@@ -92,3 +92,6 @@ SELECT
   (SELECT count(*) FROM o.work_concepts) + (SELECT count(*) FROM o.work_facets) AS ontology_labels;
 ```
 
+### Tokens
+
+The token figures come from OpenAI's open `o200k_base` tokenizer, run with the `tiktoken` package. On a random sample of 30,000 passages, it averaged 1.31 tokens a word. Applied to 392.9 million words, that gives about 513 million tokens. Early modern spelling splits into more tokens than modern English does. Calvin's *Harmony of the Gospels*, whose passages total 1,000,311 tokens, was tokenized in full. The summary figure, 8.9 million tokens, and the ontology figure, 400,000 tokens, were also counted in full. The ontology count covers one line per work with its ID, title, author, main subject, secondary subjects and facets. Other models use different tokenizers, so treat these figures as estimates.
