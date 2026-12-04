@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="900" viewBox="0 0 640 900" role="img" aria-labelledby="title desc">
+  <title id="title">How an AI agent finds sources in the library</title>
+  <desc id="desc">A real lookup for the question: how do Puritans use Romans 8 to help believers find assurance? Step 1 lists the ontology's 65 concepts, about 4,400 tokens; assurance covers 680 works. Step 2 shortlists works with assurance as a subject that cite Romans 8: 328 match and the top 8 return, about 1,000 tokens. Step 3 opens Edmund Calamy's Evidence for Heaven and its 10 section summaries, about 1,400 tokens; section 9, Death to Sin, expounds Romans 8 in passages 110 to 121. Step 4 reads those passages, 3,665 words or about 5,200 tokens. The answer cites the work, section and passages. The whole lookup reads about 12,000 tokens, 1.2 percent of a 1 million token context window, where the 328 shortlisted works would be about 29 million tokens.</desc>
+  <style>
+    svg { font-family: system-ui, sans-serif; color: #172c32; }
+    .canvas { fill: #f4f7f6; }
+    .card { fill: #fff; stroke: #d3dfdc; }
+    .title { fill: currentColor; font-size: 24px; font-weight: 700; }
+    .label { fill: #2f6f68; font-size: 13px; font-weight: 700; letter-spacing: .8px; }
+    .step { fill: currentColor; font-size: 13px; font-weight: 700; letter-spacing: .8px; }
+    .tokens { fill: #c0612b; font-size: 15px; font-weight: 700; }
+    .cmd { fill: #205647; font: 13px ui-monospace, monospace; }
+    .secondary { fill: #41585d; font-size: 15px; }
+    .quote { fill: currentColor; font-size: 15px; font-style: italic; }
+    .question { fill: currentColor; font-size: 16px; font-style: italic; }
+    .big { fill: currentColor; font-size: 22px; font-weight: 700; }
+    .legend { fill: #41585d; font-size: 13px; }
+    .ontology { fill: #172c32; }
+    .summary { fill: #5d9e8f; }
+    .source { fill: #2f6f68; }
+    .answer { fill: #c0612b; }
+    .flow { stroke: #8aa39d; stroke-width: 2; fill: none; }
+    .flow-head { fill: #8aa39d; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #eaf5f2; }
+      .canvas { fill: #132127; }
+      .card { fill: #1d3138; stroke: #2e464c; }
+      .label { fill: #8fd0c2; }
+      .tokens { fill: #f0a070; }
+      .cmd { fill: #c2f1d9; }
+      .secondary, .legend { fill: #bfd5d6; }
+      .ontology { fill: #eaf5f2; }
+      .summary { fill: #7fc4b3; }
+      .source { fill: #3f8a80; }
+      .answer { fill: #f0a070; }
+      .flow { stroke: #5f7d77; }
+      .flow-head { fill: #5f7d77; }
+    }
+  </style>
+  <rect class="canvas" width="640" height="900" rx="16"/>
+  <text x="24" y="40" class="title">How an AI agent finds sources</text>
+  <text x="24" y="66" class="secondary">A real lookup. Orange figures are the tokens read at each step.</text>
+  <rect class="ontology" x="24" y="80" width="10" height="10" rx="2"/>
+  <text x="40" y="90" class="legend">Ontology</text>
+  <rect class="summary" x="120" y="80" width="10" height="10" rx="2"/>
+  <text x="136" y="90" class="legend">Summaries</text>
+  <rect class="source" x="224" y="80" width="10" height="10" rx="2"/>
+  <text x="240" y="90" class="legend">Source text</text>
+  <rect class="card" x="24" y="104" width="592" height="44" rx="10"/>
+  <text x="40" y="131" class="question">“How do Puritans use Romans 8 to help believers find assurance?”</text>
+  <path class="flow" d="M320 148V160"/><path class="flow-head" d="M314 158L320 166L326 158Z"/>
+  <rect class="card" x="24" y="166" width="592" height="100" rx="10"/>
+  <rect class="ontology" x="24" y="166" width="8" height="100" rx="4"/>
+  <text x="48" y="194" class="step">1  FIND A CONCEPT</text>
+  <text x="600" y="194" class="tokens" text-anchor="end">4,400 tokens</text>
+  <text x="48" y="218" class="cmd">topics</text>
+  <text x="48" y="244" class="secondary">65 concepts. Assurance covers 680 works, 214 as their main subject.</text>
+  <path class="flow" d="M320 266V278"/><path class="flow-head" d="M314 276L320 284L326 276Z"/>
+  <rect class="card" x="24" y="284" width="592" height="122" rx="10"/>
+  <rect class="ontology" x="24" y="284" width="8" height="122" rx="4"/>
+  <text x="48" y="312" class="step">2  SHORTLIST WORKS</text>
+  <text x="600" y="312" class="tokens" text-anchor="end">1,000 tokens</text>
+  <text x="48" y="336" class="cmd">works --concept assurance --include-secondary</text>
+  <text x="48" y="356" class="cmd">      --scripture-book romans --chapter 8 --limit 8</text>
+  <text x="48" y="382" class="secondary">328 works match. The top 8 return with one-line summaries.</text>
+  <path class="flow" d="M320 406V418"/><path class="flow-head" d="M314 416L320 424L326 416Z"/>
+  <rect class="card" x="24" y="424" width="592" height="122" rx="10"/>
+  <rect class="summary" x="24" y="424" width="8" height="122" rx="4"/>
+  <text x="48" y="452" class="step">3  INSPECT A CANDIDATE</text>
+  <text x="600" y="452" class="tokens" text-anchor="end">1,400 tokens</text>
+  <text x="48" y="476" class="cmd">book 1de7RuI2…</text>
+  <text x="48" y="502" class="secondary">Calamy, Evidence for Heaven: 10 section summaries.</text>
+  <text x="48" y="524" class="secondary">Section 9, “Death to Sin”, expounds Romans 8: passages 110–121.</text>
+  <path class="flow" d="M320 546V558"/><path class="flow-head" d="M314 556L320 564L326 556Z"/>
+  <rect class="card" x="24" y="564" width="592" height="122" rx="10"/>
+  <rect class="source" x="24" y="564" width="8" height="122" rx="4"/>
+  <text x="48" y="592" class="step">4  READ THE PASSAGES</text>
+  <text x="600" y="592" class="tokens" text-anchor="end">5,200 tokens</text>
+  <text x="48" y="616" class="cmd">passages 1de7RuI2… --from 110</text>
+  <text x="48" y="642" class="quote">“If Christ be in you, the body is dead, because of sin; But the</text>
+  <text x="48" y="664" class="quote">Spirit is Life, because of righteousness.”</text>
+  <path class="flow" d="M320 686V698"/><path class="flow-head" d="M314 696L320 704L326 696Z"/>
+  <rect class="card" x="24" y="704" width="592" height="84" rx="10"/>
+  <rect class="answer" x="24" y="704" width="8" height="84" rx="4"/>
+  <text x="48" y="732" class="step">ANSWER WITH CITATIONS</text>
+  <text x="48" y="756" class="secondary">Explains Calamy’s reading of Romans 8:10 and cites the work,</text>
+  <text x="48" y="778" class="secondary">section 9, passages 110–121 and the source edition.</text>
+  <text x="24" y="828" class="big">About 12,000 tokens in total</text>
+  <text x="24" y="854" class="secondary">1.2% of one 1 million token window. The 328 shortlisted works</text>
+  <text x="24" y="876" class="secondary">would be about 29 million tokens.</text>
+</svg>

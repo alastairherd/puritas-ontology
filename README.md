@@ -62,7 +62,13 @@ The [Project Puritas source collection](https://drive.google.com/drive/folders/1
 
 ## Use the library with an AI agent
 
-Give your agent the [research guide](AGENTS.md) and access to the downloaded databases. The guide shows how to go from a research question to a shortlist and verify sources. The [query tool](scripts/query_library.py) returns JSON for subjects, matching works, summaries, and passages. For example:
+Give your agent the [research guide](AGENTS.md) and access to the downloaded databases. The guide shows how to go from a research question to a shortlist and verify sources. The [query tool](scripts/query_library.py) returns JSON for subjects, matching works, summaries, and passages.
+
+The diagram follows a real lookup. The agent moves from the ontology to the summaries and then to the source text, and reads about 12,000 tokens to reach a cited answer.
+
+![An agent finds the assurance concept, shortlists 328 works that cite Romans 8, opens Calamy's Evidence for Heaven, and reads section 9's passages, about 12,000 tokens in all](docs/data-model/agent-lookup.svg)
+
+The shortlist step looks like this:
 
 ```sh
 uv run --script scripts/query_library.py works --concept assurance --scripture-book romans --chapter 8
