@@ -18,6 +18,7 @@ from urllib.request import Request, urlopen
 import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
+BIOGRAPHIES = ROOT / "data" / "author-biographies.json"
 RELEASE = "https://github.com/alastairherd/puritas-ontology/releases/download/v1.0.0/"
 DATABASES = {
     "corpus": ("puritas.duckdb", "e75f54fb8ee3ee9bb688a721491f080ec441a46bd5ba2576aa805cbd608fcf3a"),
@@ -118,8 +119,10 @@ def export(directory):
     branch_counts = Counter(work["branch"] for work in works)
     for branch in branches:
         branch["works"] = branch_counts[branch["id"]]
+    biographies = json.loads(BIOGRAPHIES.read_text(encoding="utf-8"))["profiles"]
     for author in authors:
         author["topics"] = profiles[author["name"]]
+        author["biography"] = biographies.get(author["name"])
 
     for work in works:
         book_id = work["id"]

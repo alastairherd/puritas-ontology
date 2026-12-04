@@ -7,16 +7,39 @@ import { human, path } from '../../lib/paths.mjs';
 export function getStaticPaths() {
   const { authors, works } = getCatalog();
   const byAuthor = Map.groupBy(works, (work) => work.author);
-  return authors.map((author) => ({
-    params: { slug: authorSlug(author.name) },
-    props: { author, works: byAuthor.get(author.name) ?? [] },
-  }));
+  const lives = works.filter((work) => work.form === 'biography');
+  return authors.map((author) => {
+    const escaped = author.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const name = new RegExp(`\\b${escaped}\\b`, 'i');
+    return {
+      params: { slug: authorSlug(author.name) },
+      props: {
+        author,
+        works: byAuthor.get(author.name) ?? [],
+        lives: lives.filter((work) => name.test(work.title)).slice(0, 6),
+      },
+    };
+  });
 }
-const { author, works } = Astro.props;
+const { author, works, lives } = Astro.props;
+const biography = author.biography;
 ---
 <Library title={author.name}>
   <p class="breadcrumb"><a href={path('authors/')}>Authors</a></p>
   <h1>{author.name}</h1>
+  {biography?.from_library?.length > 0 && <section class="catalogue-section author-biography" id="biography">
+    <h2>Biography</h2>
+    <h3>From the library</h3>
+    {biography.from_library.map((entry) => <>
+      <p>{entry.text}</p>
+      <p class="biography-sources">Sources · {entry.work_ids.map((id, index) => <>{index > 0 && ', '}<a href={path(`work/${id}/`)}>{biography.sources[id]}</a></>)}</p>
+    </>)}
+    {biography.outside_knowledge?.length > 0 && <div class="biography-outside">
+      <h3>Outside knowledge</h3>
+      <p class="biography-sources">Model-supplied and unverified.</p>
+      {biography.outside_knowledge.map((item) => <p><em>{item}</em></p>)}
+    </div>}
+  </section>}
   {author.topics.length > 0 && <section class="catalogue-section">
     <h2>Subjects</h2>
     <div class="chip-list catalogue-stats">
@@ -24,4 +47,5 @@ const { author, works } = Astro.props;
     </div>
   </section>}
   <section class="catalogue-section"><h2>Works ({works.length})</h2><WorkList works={works} /></section>
+  {lives.length > 0 && <section class="catalogue-section"><h2>Biographical works</h2><WorkList works={lives} /></section>}
 </Library>
