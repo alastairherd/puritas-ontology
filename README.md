@@ -10,6 +10,18 @@ An AI agent can follow the same process. Give it a question and it can use the o
 
 This repository contains the Astro catalogue and its build scripts. The [DuckDB release](https://github.com/alastairherd/puritas-ontology/releases/tag/v1.0.0) includes the full-text passage index, summaries, and subject classifications for local reading and analysis.
 
+## From 393 million words to a shortlist
+
+The collection is too large to read straight through. Each layer of the library condenses the one beneath it. The summaries are about 1/66 the length of the source text, and the ontology reduces each work to about six labels. You can start with a subject label, use the summaries to choose what to read, and then go to the original passages.
+
+![Squares drawn to scale: 392.9 million words of source text, 5.9 million words of summaries, and 40,786 ontology labels shown as a dot](docs/data-model/condensing-library.svg)
+
+The same steps apply to one work. *The Bruised Reed* runs to 37,603 words, its summaries to 509, and the ontology gives it six labels.
+
+![The Bruised Reed condensed from 37,603 words to 509 summary words and six labels, with Assurance as its main subject](docs/data-model/condensing-one-work.svg)
+
+The [data model guide](docs/data-model/README.md#how-the-volumes-were-counted) explains how these figures were counted.
+
 ## How the data fits together
 
 Each work has a unique ID. The text database stores the catalogue entry and original passages. The summaries file describes the work and its sections, and the subject ontology records what the work is about. All three use the same ID, shortened to `1rB0…` in this example.

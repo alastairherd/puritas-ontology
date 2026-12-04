@@ -74,3 +74,21 @@ ORDER BY p.ordinal;
 ```
 
 The catalogue also links to the Project Puritas edition and to Early English Books Online where available. Recovered gap text is stored separately with its own source information so the original passage numbers stay usable. For the JSON query tool and a workflow for agents, see the [research guide](../../AGENTS.md).
+
+## How the volumes were counted
+
+The README diagrams count words as runs of non-space characters. The source figure is the sum of `books.words` in the summaries database, covering 7,117 works. The summary figure combines the work summary fields (one-line summary, overview, thesis, argument, themes, audience, Scripture and notable points) with every section summary and its key points. Section headings are excluded because they are copied from the source. The ontology figure counts one label for each row in `work_concepts` (subjects) and `work_facets` (form, region, origin and opponents). The 107 defined terms are the 65 subject concepts and 42 facet values. Reading times assume 250 words a minute and a 2,000-hour working year.
+
+```sql
+ATTACH 'puritas-summaries.duckdb' AS s (READ_ONLY);
+ATTACH 'puritas-ontology.duckdb' AS o (READ_ONLY);
+CREATE MACRO wc(x) AS coalesce(len(regexp_extract_all(x, '\S+')), 0);
+
+SELECT
+  (SELECT sum(words) FROM s.books) AS source_words,
+  (SELECT sum(wc(one_line) + wc(overview) + wc(thesis) + wc(argument) + wc(themes)
+            + wc(audience) + wc(scripture) + wc(notable)) FROM s.summaries)
+  + (SELECT sum(wc(summary) + wc(key_points)) FROM s.sections) AS summary_words,
+  (SELECT count(*) FROM o.work_concepts) + (SELECT count(*) FROM o.work_facets) AS ontology_labels;
+```
+

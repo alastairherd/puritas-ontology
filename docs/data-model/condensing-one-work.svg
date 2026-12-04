@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="590" viewBox="0 0 640 590" role="img" aria-labelledby="title desc">
+  <title id="title">One work, condensed</title>
+  <desc id="desc">The Bruised Reed by Richard Sibbes is 37,603 words in five sections, about two and a half hours of reading. Its summaries total 509 words, about two minutes of reading, and its one-line summary reads: Sibbes expounds Matthew 12:20 to comfort weak believers, showing Christ's gentle, victorious care for bruised reeds and smoking flax. The ontology gives it six labels: main subject Assurance, secondary subjects Christ Work and Sanctification, and the facets Treatise, England and Original English.</desc>
+  <style>
+    svg { font-family: system-ui, sans-serif; color: #172c32; }
+    .canvas { fill: #f4f7f6; }
+    .title { fill: currentColor; font-size: 24px; font-weight: 700; }
+    .label { fill: #2f6f68; font-size: 13px; font-weight: 700; letter-spacing: .8px; }
+    .big { fill: currentColor; font-size: 22px; font-weight: 700; }
+    .secondary { fill: #41585d; font-size: 15px; }
+    .quote { fill: currentColor; font-size: 15px; font-style: italic; }
+    .track { fill: #e1e9e7; }
+    .source { fill: #2f6f68; }
+    .summary { fill: #5d9e8f; }
+    .chip { fill: #fff; stroke: #9db5af; }
+    .chip-main { fill: #244c49; }
+    .chip-text { fill: currentColor; font-size: 15px; }
+    .chip-main-text { fill: #fff; font-size: 15px; font-weight: 700; }
+    .facet { fill: #e9eeec; stroke: #c3d1cd; }
+    .row { fill: #41585d; font-size: 14px; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #eaf5f2; }
+      .canvas { fill: #132127; }
+      .label { fill: #8fd0c2; }
+      .secondary, .row { fill: #bfd5d6; }
+      .track { fill: #1d3138; }
+      .source { fill: #3f8a80; }
+      .summary { fill: #7fc4b3; }
+      .chip { fill: #1d3138; stroke: #5f7d77; }
+      .chip-main { fill: #3f8a80; }
+      .facet { fill: #172a30; stroke: #3c5652; }
+    }
+  </style>
+  <rect class="canvas" width="640" height="590" rx="16"/>
+  <text x="24" y="40" class="title">One work, condensed</text>
+  <text x="24" y="66" class="secondary">The Bruised Reed by Richard Sibbes. Bar lengths are to scale.</text>
+
+  <text x="24" y="108" class="label">SOURCE TEXT</text>
+  <text x="24" y="136" class="big">37,603 words in 5 sections</text>
+  <rect class="track" x="24" y="150" width="592" height="22" rx="3"/>
+  <rect class="source" x="24" y="150" width="592" height="22" rx="3"/>
+  <text x="24" y="196" class="secondary">About 2½ hours of reading</text>
+
+  <text x="24" y="240" class="label">SUMMARIES</text>
+  <text x="24" y="268" class="big">509 words</text>
+  <rect class="track" x="24" y="282" width="592" height="22" rx="3"/>
+  <rect class="summary" x="24" y="282" width="8" height="22"/>
+  <text x="24" y="330" class="quote">“Sibbes expounds Matthew 12:20 to comfort weak believers, showing</text>
+  <text x="24" y="352" class="quote">Christ’s gentle, victorious care for bruised reeds and smoking flax.”</text>
+  <text x="24" y="378" class="secondary">The one-line summary. About 2 minutes to read all 509 words.</text>
+
+  <text x="24" y="422" class="label">SUBJECT ONTOLOGY</text>
+  <text x="24" y="450" class="big">6 labels</text>
+  <text x="24" y="485" class="row">Subjects</text>
+  <rect class="chip-main" x="104" y="466" width="104" height="30" rx="15"/>
+  <text x="156" y="486" class="chip-main-text" text-anchor="middle">Assurance</text>
+  <rect class="chip" x="216" y="466" width="112" height="30" rx="15"/>
+  <text x="272" y="486" class="chip-text" text-anchor="middle">Christ Work</text>
+  <rect class="chip" x="336" y="466" width="132" height="30" rx="15"/>
+  <text x="402" y="486" class="chip-text" text-anchor="middle">Sanctification</text>
+  <text x="24" y="525" class="row">Facets</text>
+  <rect class="facet" x="104" y="506" width="90" height="30" rx="15"/>
+  <text x="149" y="526" class="chip-text" text-anchor="middle">Treatise</text>
+  <rect class="facet" x="202" y="506" width="84" height="30" rx="15"/>
+  <text x="244" y="526" class="chip-text" text-anchor="middle">England</text>
+  <rect class="facet" x="294" y="506" width="146" height="30" rx="15"/>
+  <text x="367" y="526" class="chip-text" text-anchor="middle">Original English</text>
+  <text x="24" y="566" class="secondary">The main subject, Assurance, sits in the Christ and salvation branch.</text>
+</svg>
