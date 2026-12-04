@@ -1,6 +1,6 @@
 # Puritan Library
 
-**[Browse the catalogue →](https://alastair26.gitlab.io/puritas-ontology/)** Search the works and read summaries and EEBO transcriptions in your browser.
+**[Browse the catalogue →](https://puritas-ontology-058dd4.gitlab.io/)** Search the works and read summaries and EEBO transcriptions in your browser.
 
 When I found the Project Puritas collection, I was excited to have thousands of early modern theological works in one place. Then I wondered where to start. Reading the whole collection would be a full-time job for well over a decade.
 
