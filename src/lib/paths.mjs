@@ -10,14 +10,10 @@ export function human(value) {
 
 export const release = 'https://github.com/alastairherd/puritas-ontology/releases/tag/v1.0.0';
 
-export function eeboFullText(source, heading) {
-  const url = new URL(source);
-  if (url.hostname === 'quod.lib.umich.edu' && url.pathname.startsWith('/e/eebo/')) {
-    url.search = 'rgn=main;view=fulltext';
-    if (heading) {
-      const phrase = encodeURIComponent(heading.trim().replace(/\s+/g, ' ')).replaceAll('-', '%2D');
-      if (phrase) url.hash = `:~:text=${phrase}`;
-    }
-  }
-  return url.href;
+export function eeboReaderPath(work, heading) {
+  const tcpId = work.eebo?.match(
+    /^https:\/\/quod\.lib\.umich\.edu\/e\/eebo2?\/([A-Z]\d{5})\.\d+\.\d+$/,
+  )?.[1];
+  if (!tcpId) return undefined;
+  return path('eebo/', { id: tcpId, work: work.id, title: work.title, heading });
 }

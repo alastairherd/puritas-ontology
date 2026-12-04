@@ -1,7 +1,8 @@
 ---
-import { eeboFullText } from '../lib/paths.mjs';
+import { eeboReaderPath } from '../lib/paths.mjs';
 
 const { work } = Astro.props;
+const reader = eeboReaderPath(work);
 ---
 <a class="button button-outline" href={`https://drive.google.com/file/d/${encodeURIComponent(work.id)}/view`}>Project Puritas edition</a>
-{work.eebo && <a class="button button-outline" href={eeboFullText(work.eebo)}>Read the full text on EEBO</a>}
+{reader && <a class="button button-outline" href={reader}>Read the EEBO transcription</a>}

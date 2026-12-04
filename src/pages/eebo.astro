@@ -1,0 +1,81 @@
+---
+import Library from '../layouts/Library.astro';
+import { path } from '../lib/paths.mjs';
+---
+<Library title="EEBO transcription">
+  <p class="breadcrumb"><a data-work-link href={path('browse/')}>All works</a></p>
+  <h1 class="tcp-title" data-reader-title>EEBO transcription</h1>
+  <div class="actions">
+    <a class="button button-outline" data-edition-link hidden>Project Puritas edition</a>
+    <a data-source-link hidden>Download the TCP source XML</a>
+  </div>
+  <p data-reader-status role="status"></p>
+  <noscript><p>Enable JavaScript to read the transcription.</p></noscript>
+  <article class="tcp-text" data-reader-text aria-label="Transcription"></article>
+</Library>
+
+<style>
+  .actions > a[hidden] { display: none; }
+  .tcp-title { font-size: clamp(1.85rem, 4.5vw, 3.1rem); line-height: 1.16; }
+  .tcp-text { max-width: 46rem; margin-top: 1.5rem; font: 1.1rem/1.7 var(--serif); overflow-wrap: anywhere; }
+  .tcp-text :global(h2) { font-size: clamp(1.3rem, 3vw, 1.85rem); margin-block: 1.5em .4em; }
+  .tcp-text :global(p), .tcp-text :global(blockquote) { margin-block: .7em; }
+  .tcp-text :global(aside) { margin-block: .7em; color: var(--muted); }
+  .tcp-text :global(.tcp-marker) { color: var(--muted); font: .84rem var(--sans); }
+</style>
+
+<script>
+  import { path } from '../lib/paths.mjs';
+  import { findHeading, loadTranscription } from '../lib/tcp-reader.mjs';
+
+  const params = new URLSearchParams(location.search);
+  const tcpId = params.get('id') ?? '';
+  const workId = params.get('work') ?? '';
+  const heading = params.get('heading')?.slice(0, 600);
+  const catalogueTitle = params.get('title')?.trim().slice(0, 300);
+  const status = document.querySelector('[data-reader-status]')!;
+  const title = document.querySelector('[data-reader-title]')!;
+  const output = document.querySelector('[data-reader-text]')!;
+
+  if (/^[A-Za-z0-9_-]{1,100}$/.test(workId)) {
+    const back = document.querySelector<HTMLAnchorElement>('[data-work-link]')!;
+    back.href = path(`work/${workId}/${heading ? 'sections/' : ''}`);
+    back.textContent = heading ? 'Back to section summaries' : 'Back to the work';
+    const edition = document.querySelector<HTMLAnchorElement>('[data-edition-link]')!;
+    edition.href = `https://drive.google.com/file/d/${workId}/view`;
+    edition.hidden = false;
+  }
+
+  if (!/^[A-Z]\d{5}$/.test(tcpId)) {
+    status.textContent = 'Choose a work from the catalogue to open its transcription.';
+  } else {
+    status.textContent = 'Loading the EEBO transcription…';
+    try {
+      const transcription = await loadTranscription(tcpId, document);
+      output.replaceChildren(transcription.content);
+      const displayTitle = catalogueTitle || transcription.title;
+      if (displayTitle) {
+        title.textContent = displayTitle;
+        document.title = `${displayTitle} · EEBO transcription · Puritan Library`;
+      }
+      const source = document.querySelector<HTMLAnchorElement>('[data-source-link]')!;
+      source.href = transcription.url;
+      source.hidden = false;
+      status.textContent = '';
+
+      if (heading) {
+        const match = findHeading(output.querySelectorAll('h2'), heading);
+        if (match) {
+          match.tabIndex = -1;
+          match.focus({ preventScroll: true });
+          match.scrollIntoView({ block: 'start' });
+        } else {
+          status.textContent = 'The heading could not be matched in this edition. The full transcription is below.';
+        }
+      }
+    } catch (error) {
+      console.error(error);
+      status.textContent = 'The transcription could not be loaded. Try opening the Project Puritas edition.';
+    }
+  }
+</script>

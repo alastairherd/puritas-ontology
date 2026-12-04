@@ -69,7 +69,7 @@ npm run data:local -- --db-dir ./databases
 
 In the original Puritan Library workspace, the Astro checkout sits alongside the three databases, so `npm run data:local` finds them in its parent directory. Use `npm run dev` for development and `npm run build && npm run preview` to test the generated Pagefind index. Re-run the export and build to update the catalogue.
 
-Astro renders the catalogue, author pages, and summaries into `dist/`. Work and section search use Pagefind, while Scripture lookup and catalogue filters run in the browser. The site includes source links and recovery notes. For original passage reading, full-text search, and recovered passage text, use `puritas.duckdb` with DuckDB or the original local Python app.
+Astro renders the catalogue, author pages, and summaries into `dist/`. Work and section search use Pagefind, while Scripture lookup and catalogue filters run in the browser. The site includes source links and recovery notes. For works with an EEBO source, the reading view displays the public Text Creation Partnership transcription and can jump to headings from the section summaries. For full-text search of the Project Puritas edition and recovered passage text, use `puritas.duckdb` with DuckDB or the original local Python app.
 
 ## Deploy to Pages
 

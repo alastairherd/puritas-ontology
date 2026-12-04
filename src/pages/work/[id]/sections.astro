@@ -2,7 +2,7 @@
 import Library from '../../../layouts/Library.astro';
 import EditionLinks from '../../../components/EditionLinks.astro';
 import { getCatalog, textList } from '../../../lib/catalog.mjs';
-import { eeboFullText, path } from '../../../lib/paths.mjs';
+import { eeboReaderPath, path } from '../../../lib/paths.mjs';
 
 export function getStaticPaths() {
   return getCatalog().works.filter((work) => work.sections.length).map((work) => ({
@@ -24,14 +24,14 @@ const { work } = Astro.props;
       {work.sections.map((section) => {
         const points = textList(section.key_points);
         const heading = section.heading?.trim();
-        const source = work.eebo && heading && !/^(part|section) \d+$/i.test(heading)
-          ? eeboFullText(work.eebo, heading) : undefined;
+        const source = heading && !/^(part|section) \d+$/i.test(heading)
+          ? eeboReaderPath(work, heading) : undefined;
         return <li>
           <h3 id={`section-${section.ordinal}`}>{section.heading || `Section ${section.ordinal}`}</h3>
           {section.words > 0 && <p class="work-meta" data-pagefind-ignore>{section.words.toLocaleString('en-GB')} words</p>}
           {section.summary && <p>{section.summary}</p>}
           {points.length > 0 && <ul>{points.map((point) => <li>{point}</li>)}</ul>}
-          {source && <p data-pagefind-ignore><a href={source}>Find this heading in the EEBO text</a></p>}
+          {source && <p data-pagefind-ignore><a href={source}>Read this section in the EEBO transcription</a></p>}
         </li>;
       })}
     </ol>
