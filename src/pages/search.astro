@@ -1,12 +1,12 @@
 ---
 import Library from '../layouts/Library.astro';
 import SearchForm from '../components/SearchForm.astro';
-import { path } from '../lib/paths.mjs';
+import { path, release } from '../lib/paths.mjs';
 ---
 <Library title="Search" active="search/">
   <h1>Search the library</h1>
   <div class="catalogue-stats"><SearchForm /></div>
-  <p>Search work summaries, section summaries, or Bible references such as <a href={path('search/', { mode: 'scripture', q: 'Romans 8' })}>Romans 8</a>.</p>
+  <p>Search work summaries, section summaries, or Bible references such as <a href={path('search/', { mode: 'scripture', q: 'Romans 8' })}>Romans 8</a>. To search the full text of every work, <a href={release}>download the corpus database</a> and search it locally.</p>
   <p class="results-status" data-status role="status"></p>
   <ul class="catalogue-list" data-results></ul>
   <nav class="actions" aria-label="Search results pages" data-pager></nav>

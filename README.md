@@ -58,6 +58,27 @@ Open a file read-only with DuckDB. For example, using [uv](https://docs.astral.s
 uv run --with duckdb==2.0.1 python -c 'import duckdb; db = duckdb.connect("databases/puritas-ontology.duckdb", read_only=True); print(db.sql("SELECT branch, label FROM branches ORDER BY ord").fetchall())'
 ```
 
+## Search the full text
+
+The website searches the summaries, not the full text. To search the full text, download `puritas.duckdb` and query its search index locally. This example ranks passages that mention "smoking flax":
+
+```sh
+uv run --with duckdb==2.0.1 python - <<'EOF'
+import duckdb
+db = duckdb.connect("databases/puritas.duckdb", read_only=True)
+db.install_extension("fts")
+db.load_extension("fts")
+print(db.sql("""
+    SELECT b.author, b.title, p.ordinal, left(p.text, 80) AS opening
+    FROM (SELECT *, fts_main_passages.match_bm25(id, 'smoking flax') AS score FROM passages) p
+    JOIN books b ON b.id = p.book_id
+    WHERE p.score IS NOT NULL
+    ORDER BY p.score DESC
+    LIMIT 10
+"""))
+EOF
+```
+
 The [Project Puritas source collection](https://drive.google.com/drive/folders/1A4I48vrLiXQoqRW4q0OAWtktVc3oxfhb) provides the source editions. The subject classifications and summaries are generated research aids.
 
 ## Use the library with an AI agent
@@ -93,7 +114,7 @@ npm run data:local -- --db-dir ./databases
 
 In the original Puritan Library workspace, the Astro checkout sits alongside the three databases, so `npm run data:local` finds them in its parent directory. Use `npm run dev` for development and `npm run build && npm run preview` to test the generated Pagefind index. Re-run the export and build to update the catalogue.
 
-Astro renders the catalogue, author pages, and summaries into `dist/`. Work and section search use Pagefind, while Scripture lookup and catalogue filters run in the browser. The site includes source links and recovery notes. Each author page opens with a short biography drawn from that author's works in the library, with links to the works it cites. These come from `data/author-biographies.json`, which is generated and kept in the repository. A few biographies also include outside context that the model supplied, and the page labels it as unverified. For works with an EEBO source, the reading view displays the public Text Creation Partnership transcription and can jump to headings from the section summaries. For full-text search of the Project Puritas edition and recovered passage text, use `puritas.duckdb` with DuckDB or the original local Python app.
+Astro renders the catalogue, author pages, and summaries into `dist/`. Work and section search use Pagefind, while Scripture lookup and catalogue filters run in the browser. The site includes source links and recovery notes. Each author page opens with a short biography drawn from that author's works in the library, with links to the works it cites. These come from `data/author-biographies.json`, which is generated and kept in the repository. A few biographies also include outside context that the model supplied, and the page labels it as unverified. For works with an EEBO source, the reading view displays the public Text Creation Partnership transcription and can jump to headings from the section summaries. Full-text search needs the downloaded database; see [Search the full text](#search-the-full-text).
 
 ## Deploy to Pages
 
