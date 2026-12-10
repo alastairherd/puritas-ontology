@@ -32,25 +32,25 @@ The result is `puritas-ontology.duckdb`.
 
 ## 4. Author biographies
 
-Terra 6.1, run through Codex, drafted a short biography for each of the 1,053 authors from the summaries of their works in the library, citing the works for each paragraph. Anything the model added from outside the library is kept apart and labelled on the site as unverified.
+Claude Opus 5.5 (low effort), run through Claude Code, drafted a short biography for each of the 1,052 classified authors from their v4 work summaries plus biographies, funeral sermons and "Life of…" sections about them elsewhere in the library (122 authors matched across 329 references), citing the sources for each paragraph. Anything the model added from outside the library is kept apart and labelled on the site as unverified.
 
 ## 5. Website
 
-The Astro site is generated from the three databases and published on GitLab Pages. Work and section summaries are searchable with Pagefind. Works with a Text Creation Partnership transcription can be read on the site. Full-text search uses the downloaded corpus database.
+The Astro site is generated from the three databases and published on GitLab Pages. Work and section summaries are searchable with Pagefind, and an interactive treemap browser explores all 65 subjects and classified works by word count. Works with a Text Creation Partnership transcription can be read on the site. Full-text search uses the downloaded corpus database.
 
 ## What it would have cost on the API
 
-The model work came to about 713 million input tokens and 139 million output tokens. Nearly all of it is summarising, because every word of every work has to be read at least once.
+The model work came to about 714 million input tokens and 139 million output tokens. Nearly all of it is summarising, because every word of every work has to be read at least once.
 
 | Job | Model | Input tokens | Output tokens | Pay-as-you-go cost |
 | --- | --- | ---: | ---: | ---: |
 | Summaries, 7,113 works | Muse Ember 1.1 | 682.7M | 138.9M | $96 |
-| Ontology classification | SubQ Snap 1.3 | 24.9M | — | free |
-| Author biographies | Terra 6.1 | 5.0M | 0.2M | $5 |
-| **Total** | | **713M** | **139M** | **about $101** |
+| Ontology classification | SubQ Snap 1.3 | 24.9M | — | $1 |
+| Author biographies | Claude Opus 5.5 | 6.8M | 0.4M | $60 |
+| **Total** | | **714M** | **139M** | **about $157** |
 
-Prices are per million tokens at Meta's and OpenAI's listed rates: Muse Ember 1.1 $0.07 input and $0.35 output, Terra 6.1 $1 and $5. SubQ lists Snap as free. Output tokens include Ember's reasoning, 69.2 million tokens. The first version of the summaries and ontology (DeepSeek V4.1 Flash, Luna 6 and Jev 1.14: 571 million input tokens) would have cost about $145. The coding work that built the pipeline and the site, done with coding agents, is not included.
+Prices are per million tokens at Meta's listed rates for Muse Ember 1.1 ($0.07 input and $0.35 output), and Anthropic's list price reported by Claude Code for Claude Opus 5.5 (cached prompt tokens are included in the input total). SubQ Snap 1.3 is $0.04 per million input tokens. Output tokens include Ember's reasoning, 69.2 million tokens. The first version of the summaries and ontology (DeepSeek V4.1 Flash, Luna 6 and Jev 1.14: 571 million input tokens) would have cost about $145. The coding work that built the pipeline and the site, done with coding agents, is not included.
 
 ## Subscriptions and APIs
 
-This job reads far more than it writes. The first version of the summaries ran as a queue through the token allowances of OpenCode Go, Mistral Vibe and the ChatGPT plan behind Codex, picking up again each time an allowance renewed. The second version called Meta's API directly: at $0.07 per million input tokens, reading the whole 393 million word corpus with a reasoning model costs under $100.
+This job reads far more than it writes. The first version of the summaries ran as a queue through the token allowances of OpenCode Go, Mistral Vibe and the ChatGPT plan behind Codex, picking up again each time an allowance renewed. The second version called Meta's API directly: at $0.07 per million input tokens, reading the whole 393 million word corpus with a reasoning model costs under $100. The v4 author profiles ran through a Claude subscription across its 5-hour allowances.
