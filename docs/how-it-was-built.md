@@ -24,9 +24,10 @@ The result is `puritas-summaries.duckdb`.
 
 - **Taxonomy:** the theme tags from the first summaries were grouped into a taxonomy drafted with Claude: 8 branches, 65 concepts, and facets for form, region, origin and opponents.
 - **Trial:** the draft was tried on 300 works and 500 tags. A Claude reviewer graded 60 of each, and the taxonomy was revised from the grades.
-- **Classification:** SubQ Snap 1.3, a decision model, classified every work from its summary in two steps. It picked the branch and facets first, then the concept within each likely branch. That took 14,534 calls and 24.9 million input tokens.
-- **Re-check:** for the 4,542 works where Snap's combined confidence was below 0.7, the classification Ember made while reading the whole text is used instead.
-- **Derived data:** author profiles, similar authors and per-concept statistics were then computed in DuckDB without further model calls.
+- **Why one choice wasn't enough:** a single softmax choice forces candidates to compete for probability mass. High-confidence picks squeezed out secondary subjects — leaving 98.9% of confident v4 Snap works with none — and forced mutually exclusive choices where multiple opponents or nuanced distinctions mattered.
+- **Multi-primitive scoring:** in v5, SubQ Snap 1.3 read each work's v4 summary (including its occasion and structural outline) and answered 87 independent questions in one call: 4 flat `choice` questions (main concept across all 65 subjects, form, region and origin), 65 independent `0–3` `score` rubrics for graded concept centrality, 14 independent `0–2` `score` rubrics for non-competing historical opponents, and 4 `0–3` reading-profile `score` axes (devotional/scholastic tone, polemical intensity, exegetical depth and pastoral register). That took 7,113 calls, 78.1 million input tokens and zero output tokens ($3.12 at list prices). Secondary coverage on previously Snap-only works rose from 1.1% to 79.1% (85.9% across the whole corpus), works with `region = 'unclear'` dropped from 328 to 15, and vague `other_opponent` tags dropped from 832 to 228.
+- **Adjudication:** all 2,252 works where Snap v5's main concept differed from Ember's whole-text label — or where Snap had low confidence and its graded top scorer disagreed with its flat pick — were reviewed in batches by Muse Ember 1.1 (high reasoning), which saw the work's metadata, both prior candidates and Snap's top three graded concept scores. Ember kept Snap in 1,247 cases, kept its own earlier label in 767, and picked a third concept in 238 (4.2 million input tokens and 1.6 million output tokens, about $0.85 at list prices).
+- **Derived data and similarity:** author profiles, author similarity, per-concept statistics, `work_concept_scores` (100,224 rows), `work_profiles` (7,113 works) and cross-author `work_similarity` (107,222 rows covering 99.3% of works, weighted 0.65 concept-score cosine + 0.20 Scripture-book cosine + 0.15 reading-profile similarity) were computed locally in DuckDB without further model calls.
 
 The result is `puritas-ontology.duckdb`.
 
@@ -36,20 +37,21 @@ Claude Opus 5.5 (low effort), run through Claude Code, drafted a short biography
 
 ## 5. Website
 
-The Astro site is generated from the three databases and published on GitLab Pages. Work and section summaries are searchable with Pagefind, and an interactive treemap browser explores all 65 subjects and classified works by word count. Works with a Text Creation Partnership transcription can be read on the site. Full-text search uses the downloaded corpus database.
+The Astro site is generated from the three databases and published on GitLab Pages. Work pages display reading-profile meters and related cross-author works; work and section summaries are searchable with Pagefind; and an interactive treemap browser explores all 65 subjects and classified works by word count, including `Devotional ↔ Scholastic` and `Polemical intensity` colour modes. Works with a Text Creation Partnership transcription can be read on the site. Full-text search uses the downloaded corpus database.
 
 ## What it would have cost on the API
 
-The model work came to about 714 million input tokens and 139 million output tokens. Nearly all of it is summarising, because every word of every work has to be read at least once.
+The model work came to about 772 million input tokens and 141 million output tokens. Nearly all of it is summarising, because every word of every work has to be read at least once.
 
 | Job | Model | Input tokens | Output tokens | Pay-as-you-go cost |
 | --- | --- | ---: | ---: | ---: |
 | Summaries, 7,113 works | Muse Ember 1.1 | 682.7M | 138.9M | $96 |
-| Ontology classification | SubQ Snap 1.3 | 24.9M | — | $1 |
+| Ontology scoring (87 questions/work) | SubQ Snap 1.3 | 78.1M | — | $3 |
+| Ontology adjudication (2,252 works) | Muse Ember 1.1 | 4.2M | 1.6M | $1 |
 | Author biographies | Claude Opus 5.5 | 6.8M | 0.4M | $60 |
-| **Total** | | **714M** | **139M** | **about $157** |
+| **Total** | | **772M** | **141M** | **about $160** |
 
-Prices are per million tokens at Meta's listed rates for Muse Ember 1.1 ($0.07 input and $0.35 output), and Anthropic's list price reported by Claude Code for Claude Opus 5.5 (cached prompt tokens are included in the input total). SubQ Snap 1.3 is $0.04 per million input tokens. Output tokens include Ember's reasoning, 69.2 million tokens. The first version of the summaries and ontology (DeepSeek V4.1 Flash, Luna 6 and Jev 1.14: 571 million input tokens) would have cost about $145. The coding work that built the pipeline and the site, done with coding agents, is not included.
+Prices are per million tokens at Meta's listed rates for Muse Ember 1.1 ($0.07 input and $0.35 output), and Anthropic's list price reported by Claude Code for Claude Opus 5.5 (cached prompt tokens are included in the input total). SubQ Snap 1.3 is $0.04 per million input tokens. Output tokens include Ember's reasoning, 70.6 million tokens. The first version of the summaries and ontology (DeepSeek V4.1 Flash, Luna 6 and Jev 1.14: 571 million input tokens) would have cost about $145. The coding work that built the pipeline and the site, done with coding agents, is not included.
 
 ## Subscriptions and APIs
 

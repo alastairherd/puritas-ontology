@@ -412,3 +412,11 @@ button.map-legend-item.is-active { background: var(--green); color: #fffdf7; bor
 .map-works-drawer summary { cursor: pointer; font-weight: 650; color: var(--green); }
 .map-works-drawer .catalogue-list { margin-top: .65rem; margin-bottom: 0; }
 .map-works-drawer .catalogue-list > li:last-child { border-bottom: 0; padding-bottom: .3rem; }
+
+/* Reading profile sidebar widget */
+.reading-profile { margin: .5rem 0 0; display: grid; gap: .55rem; }
+.reading-profile-row { display: grid; gap: .18rem; }
+.reading-profile-row dt { color: var(--muted); font-size: .82rem; font-weight: 600; }
+.reading-profile-row dd { margin: 0; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .55rem; font-size: .88rem; }
+.profile-meter { height: .42rem; background: var(--soft); border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; }
+.profile-meter i { display: block; height: 100%; background: var(--green); border-radius: 1rem; }

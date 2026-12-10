@@ -1,7 +1,8 @@
 ---
 import Library from '../../../layouts/Library.astro';
 import EditionLinks from '../../../components/EditionLinks.astro';
-import { authorSlug, getCatalog, textList } from '../../../lib/catalog.mjs';
+import WorkList from '../../../components/WorkList.astro';
+import { authorSlug, getCatalog, getWork, textList } from '../../../lib/catalog.mjs';
 import { human, path } from '../../../lib/paths.mjs';
 
 export function getStaticPaths() {
@@ -16,6 +17,14 @@ const structure = parse(work.structure).filter((part) => part && part.content);
 const claims = textList(work.key_claims);
 const opponents = parse(work.opponents).filter((o) => o && o.who);
 const references = [...new Map(work.references.filter(({ ref }) => ref).map((item) => [item.ref, item])).values()];
+const band = (value, labels) => (value < 0.75 ? labels[0] : value < 1.5 ? labels[1] : value < 2.25 ? labels[2] : labels[3]);
+const readingProfile = work.devotional != null ? [
+  ['Tone', band(work.devotional, ['Scholastic', 'Doctrinal', 'Pastoral', 'Devotional']), work.devotional],
+  ['Polemics', band(work.polemical, ['Irenic', 'Corrective', 'Controversial', 'Polemical']), work.polemical],
+  ['Exegesis', band(work.exegetical, ['Topical', 'Proof-texted', 'Expository', 'Commentary']), work.exegetical],
+  ['Register', band(work.register, ['Academic', 'Doctrinal', 'Awakening', 'Consoling']), work.register],
+] : [];
+const relatedWorks = (work.related ?? []).map((id) => getWork(id)).filter(Boolean);
 ---
 <Library title={work.title} description={work.description ?? undefined}>
   <p class="breadcrumb"><a href={path('browse/')}>All works</a></p>
@@ -72,6 +81,20 @@ const references = [...new Map(work.references.filter(({ ref }) => ref).map((ite
         {references.length > 0 && <section><h2>Scripture</h2><div class="chip-list">
           {references.map(({ ref, book, chapter }) => <a class="chip" href={path('search/', { mode: 'scripture', q: [book, chapter].filter(Boolean).join(' ') || ref })}>{ref}</a>)}
         </div></section>}
+        {readingProfile.length > 0 && <section data-pagefind-ignore>
+          <h2>Reading profile</h2>
+          <dl class="reading-profile">
+            {readingProfile.map(([name, label, score]) => (
+              <div class="reading-profile-row">
+                <dt>{name}</dt>
+                <dd>
+                  <span>{label}</span>
+                  <span class="profile-meter" aria-hidden="true"><i style={`width: ${Math.min(100, Math.max(4, Math.round((score / 3) * 100)))}%`}></i></span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>}
         {(work.gaps > 0 || work.sources.length > 0) && <section data-pagefind-ignore>
           <h2>Source notes</h2>
           {work.gaps > 0 && <p>{work.gaps} missing-page {work.gaps === 1 ? 'gap' : 'gaps'} flagged in this edition.</p>}
@@ -82,5 +105,9 @@ const references = [...new Map(work.references.filter(({ ref }) => ref).map((ite
         </section>}
       </aside>
     </div>
+    {relatedWorks.length > 0 && <section class="catalogue-section" data-pagefind-ignore>
+      <h2>Related works</h2>
+      <WorkList works={relatedWorks} />
+    </section>}
   </article>
 </Library>

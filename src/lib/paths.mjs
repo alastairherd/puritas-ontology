@@ -8,7 +8,7 @@ export function human(value) {
   return value?.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()) ?? '';
 }
 
-export const release = 'https://github.com/alastairherd/puritas-ontology/releases/tag/v2.0.0';
+export const release = 'https://github.com/alastairherd/puritas-ontology/releases/tag/v2.1.0';
 
 export function eeboReaderPath(work, heading) {
   const tcpId = work.eebo?.match(

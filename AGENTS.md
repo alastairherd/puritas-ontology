@@ -4,10 +4,10 @@ Use the ontology to shortlist sources for the reader's question. Check work and 
 
 ## Set up the database tools
 
-From this repository's root, download the datasets from the [v2.0.0 release](https://github.com/alastairherd/puritas-ontology/releases/tag/v2.0.0) into `databases/`. If you already have them, pass `--db-dir PATH` before the subcommand. The commands use uv to run Python with DuckDB 2.0.1, open the databases read-only, and return JSON. The Astro site does not need to be running.
+From this repository's root, download the datasets from the [v2.1.0 release](https://github.com/alastairherd/puritas-ontology/releases/tag/v2.1.0) into `databases/`. If you already have them, pass `--db-dir PATH` before the subcommand. The commands use uv to run Python with DuckDB 2.0.1, open the databases read-only, and return JSON. The Astro site does not need to be running.
 
 ```sh
-gh release download v2.0.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir databases
+gh release download v2.1.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir databases
 uv run --script scripts/query_library.py --help
 ```
 
@@ -38,7 +38,7 @@ Use the generated classifications and summaries to find candidates. Verify inter
 
 | Database | Tables useful for research |
 | --- | --- |
-| `puritas-ontology.duckdb` | `branches`, `concepts`, `works`, `work_concepts`, `work_facets`, `author_concepts`, `author_similarity` |
+| `puritas-ontology.duckdb` | `branches`, `concepts`, `works`, `work_concepts`, `work_concept_scores`, `work_facets`, `work_profiles`, `work_similarity`, `author_concepts`, `author_similarity` |
 | `puritas-summaries.duckdb` | `summaries`, `sections`, `book_scripture`, `section_scripture`, `book_themes` |
 | `puritas.duckdb` | `books`, `passages`, `book_completeness`, `book_gaps`, `gap_supplements` |
 

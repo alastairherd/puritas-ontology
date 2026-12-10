@@ -20,11 +20,11 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 BIOGRAPHIES = ROOT / "data" / "author-biographies.json"
-RELEASE = "https://github.com/alastairherd/puritas-ontology/releases/download/v2.0.0/"
+RELEASE = "https://github.com/alastairherd/puritas-ontology/releases/download/v2.1.0/"
 DATABASES = {
     "corpus": ("puritas.duckdb", "e75f54fb8ee3ee9bb688a721491f080ec441a46bd5ba2576aa805cbd608fcf3a"),
     "summaries": ("puritas-summaries.duckdb", "c5adf9432bb719a70056613f06b3365f0d4ad4aaffcd1b6ce53d25c19295924c"),
-    "ontology": ("puritas-ontology.duckdb", "c6978559b400bd9c9d70da2235d977f1a85fbaead736f2e92dd33371f9fac00f"),
+    "ontology": ("puritas-ontology.duckdb", "50737d139582be971b1f586cea5aa2b8decc39d94f7d829ece4405646ff42e26"),
 }
 
 
@@ -102,15 +102,29 @@ def export(directory):
             escaped_path = str(path).replace("'", "''")
             db.execute(f"ATTACH '{escaped_path}' AS {schema} (READ_ONLY)")
 
-        works = rows(db, """
+        ontology_tables = {
+            r[0] for r in db.execute(
+                "SELECT table_name FROM duckdb_tables() WHERE database_name='ontology' AND schema_name='main'"
+            ).fetchall()
+        }
+        has_profiles = "work_profiles" in ontology_tables
+        has_similarity = "work_similarity" in ontology_tables
+        profile_cols = (
+            ", wp.devotional, wp.polemical, wp.exegetical, wp.register, wp.year AS profile_year"
+            if has_profiles else ""
+        )
+        profile_join = "LEFT JOIN ontology.work_profiles wp ON wp.book_id = b.id" if has_profiles else ""
+
+        works = rows(db, f"""
             SELECT b.id, b.title, b.author, b.genre, b.eebo_url AS eebo, b.passages,
                    coalesce(s.words, o.words) AS words, o.main_concept AS topic,
                    o.main_branch AS branch, o.form, o.region, o.secondary, o.opponents AS opponent_facets,
                    coalesce(m.one_line, o.one_line) AS description, m.overview, m.thesis,
                    m.argument, m.structure, m.key_claims, m.opponents, m.occasion, m.audience,
-                   m.confidence, m.warnings, c.missing_page_gaps AS gaps
+                   m.confidence, m.warnings, c.missing_page_gaps AS gaps{profile_cols}
             FROM corpus.books b
             LEFT JOIN ontology.works o ON o.book_id = b.id
+            {profile_join}
             LEFT JOIN summaries.books s ON s.book_id = b.id
             LEFT JOIN summaries.summaries m ON m.book_id = b.id
             LEFT JOIN corpus.book_completeness c ON c.book_id = b.id
@@ -154,6 +168,12 @@ def export(directory):
             WHERE facet IN ('form', 'region', 'opponent') AND value <> 'none'
             ORDER BY facet, value
         """)
+        related = grouped(db, """
+            SELECT book_id AS id, other_id FROM ontology.work_similarity
+            WHERE NOT same_author
+            QUALIFY row_number() OVER (PARTITION BY book_id ORDER BY score DESC, other_id) <= 6
+            ORDER BY book_id, score DESC, other_id
+        """, column="other_id") if has_similarity else defaultdict(list)
 
     branch_counts = Counter(work["branch"] for work in works)
     for branch in branches:
@@ -166,10 +186,14 @@ def export(directory):
     for work in works:
         book_id = work["id"]
         work["eebo"] = web_url(work["eebo"])
-        work["year"] = extract_year(title_pages.get(book_id), work["occasion"], work["description"], work["overview"])
+        profile_year = work.pop("profile_year", None)
+        work["year"] = profile_year if profile_year is not None else extract_year(
+            title_pages.get(book_id), work["occasion"], work["description"], work["overview"]
+        )
         work["sections"] = sections[book_id]
         work["references"] = references[book_id]
         work["themes"] = themes[book_id]
+        work["related"] = related[book_id]
         work["sources"] = [
             {**source, "url": web_url(source["url"])} for source in sources[book_id]
         ]

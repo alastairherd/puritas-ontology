@@ -1,4 +1,4 @@
-export const COLOR_MODES = ['branch', 'form', 'region', 'date'];
+export const COLOR_MODES = ['branch', 'form', 'region', 'date', 'devotional', 'polemical'];
 
 export const BRANCH_COLORS = {
   scripture_god: '#35536b',
@@ -50,6 +50,20 @@ const DATE_BUCKETS = [
 ];
 const DATE_UNDATED = { key: 'undated', label: 'Undated', color: '#9b9688', order: 5 };
 
+const DEVOTIONAL_BUCKETS = [
+  { key: 'scholastic', label: 'Scholastic / technical', color: '#6e435d', order: 0, match: (v) => v < 0.75 },
+  { key: 'doctrinal', label: 'Doctrinal', color: '#35536b', order: 1, match: (v) => v < 1.5 },
+  { key: 'pastoral', label: 'Pastoral', color: '#2c5a45', order: 2, match: (v) => v < 2.25 },
+  { key: 'devotional', label: 'Warm devotional', color: '#9e6c2b', order: 3, match: (v) => v >= 2.25 },
+];
+const POLEMICAL_BUCKETS = [
+  { key: 'irenic', label: 'Irenic / instructive', color: '#2f6c6d', order: 0, match: (v) => v < 0.75 },
+  { key: 'corrective', label: 'Mildly corrective', color: '#5f6f46', order: 1, match: (v) => v < 1.5 },
+  { key: 'controversial', label: 'Controversial', color: '#b0722d', order: 2, match: (v) => v < 2.25 },
+  { key: 'sharp_polemic', label: 'Sharp polemic', color: '#934436', order: 3, match: (v) => v >= 2.25 },
+];
+const PROFILE_UNSCORED = { key: 'unscored', label: 'Unscored', color: '#9b9688', order: 4 };
+
 function humanize(value) {
   return value?.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()) ?? '';
 }
@@ -85,6 +99,20 @@ export function colorBucket(work, mode, branchById = new Map()) {
       return DATE_BUCKETS.find((bucket) => bucket.match(y)) ?? DATE_UNDATED;
     }
     return DATE_UNDATED;
+  }
+  if (mode === 'devotional') {
+    const v = work.devotional;
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      return DEVOTIONAL_BUCKETS.find((bucket) => bucket.match(v)) ?? PROFILE_UNSCORED;
+    }
+    return PROFILE_UNSCORED;
+  }
+  if (mode === 'polemical') {
+    const v = work.polemical;
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      return POLEMICAL_BUCKETS.find((bucket) => bucket.match(v)) ?? PROFILE_UNSCORED;
+    }
+    return PROFILE_UNSCORED;
   }
   const branchId = work.branch || 'learning_other';
   const branch = branchById.get(branchId);

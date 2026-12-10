@@ -14,16 +14,20 @@ A **work** is a catalogue entry, such as a book, sermon, or tract. Every work ha
 | `sections` | One section summary and the range of passages it covers |
 | `book_scripture` | One Scripture reference recorded for the work |
 | `work_concepts` | One assignment of a subject to a work, with its primary or secondary role |
+| `work_concept_scores` | One graded SubQ Snap concept centrality score (`≥ 0.50` on a `0–3` rubric) for a work |
+| `work_profiles` | One work's four `0–3` reading-profile scores (devotional, polemical, exegetical, register) and inferred year |
+| `work_similarity` | One precomputed similar-work pair weighted across concept scores, Scripture citations and reading profile |
 | `concepts` | One subject in the ontology, such as assurance |
 | `branches` | One broad group of subjects, such as Christ and salvation |
 
-The **subject ontology** is the organised list of topics and how they are grouped. A work can be assigned several topics, and many works can share a topic. The `work_concepts` table stores the pairings. For example, *The Bruised Reed* has three rows with the same work ID.
+The **subject ontology** is the organised list of topics and how they are grouped. A work can be assigned several topics, and many works can share a topic. The `work_concepts` table stores the pairings. For example, *The Bruised Reed* has four rows with the same work ID.
 
 | Topic | Role in *The Bruised Reed* |
 | --- | --- |
 | Assurance | Primary |
-| Christ's work | Secondary |
+| Spiritual warfare | Secondary |
 | Sanctification | Secondary |
+| Christ's work | Secondary |
 
 ## How a search joins the tables
 

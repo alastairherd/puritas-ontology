@@ -692,6 +692,12 @@ export async function initLibraryMap() {
       if (Array.isArray(work.opponents) && work.opponents.length) {
         tooltipEl.append(el('p', `Against: ${work.opponents.map(human).join(', ')}`, 'map-tip-meta'));
       }
+      if (typeof work.devotional === 'number') {
+        const devLabel = work.devotional < 0.75 ? 'Scholastic' : work.devotional < 1.5 ? 'Doctrinal' : work.devotional < 2.25 ? 'Pastoral' : 'Warm devotional';
+        const polLabel = work.polemical < 0.75 ? 'Irenic' : work.polemical < 1.5 ? 'Corrective' : work.polemical < 2.25 ? 'Controversial' : 'Sharp polemic';
+        const exeLabel = work.exegetical < 0.75 ? 'Topical' : work.exegetical < 1.5 ? 'Proof-texted' : work.exegetical < 2.25 ? 'Expository' : 'Commentary';
+        tooltipEl.append(el('p', `Style: ${devLabel} · ${polLabel} · ${exeLabel}`, 'map-tip-meta'));
+      }
       if (work.description) {
         tooltipEl.append(el('p', work.description, 'map-tip-desc'));
       }

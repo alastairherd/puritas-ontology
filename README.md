@@ -8,7 +8,7 @@ I built the subject ontology to give myself a way through the collection. For de
 
 An AI agent can follow the same process. Give it a question and it can use the ontology and Scripture index to build a shortlist, then check the summaries and passages to explain which sources are worth reading and why.
 
-This repository contains the Astro catalogue and its build scripts. [How the library was built](docs/how-it-was-built.md) explains each stage, the models used, and what the model work would have cost on the API. The [DuckDB release](https://github.com/alastairherd/puritas-ontology/releases/tag/v2.0.0) includes the full-text passage index, summaries, and subject classifications for local reading and analysis.
+This repository contains the Astro catalogue and its build scripts. [How the library was built](docs/how-it-was-built.md) explains each stage, the models used, and what the model work would have cost on the API. The [DuckDB release](https://github.com/alastairherd/puritas-ontology/releases/tag/v2.1.0) includes the full-text passage index, summaries, and subject classifications for local reading and analysis.
 
 ## From 393 million words to a shortlist
 
@@ -42,14 +42,14 @@ The [table diagrams and runnable DuckDB example](docs/data-model/README.md) show
 
 | File | Size | Contents |
 | --- | ---: | --- |
-| [puritas.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v2.0.0/puritas.duckdb) | 1.67 GB | Catalogue, full-text passage index, completeness audit, and recovered gap material |
-| [puritas-summaries.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v2.0.0/puritas-summaries.duckdb) | 451.16 MB | Work and section summaries, themes, and Scripture references |
-| [puritas-ontology.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v2.0.0/puritas-ontology.duckdb) | 12.07 MB | Subject branches and concepts, work classifications, and author profiles |
+| [puritas.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v2.1.0/puritas.duckdb) | 1.67 GB | Catalogue, full-text passage index, completeness audit, and recovered gap material |
+| [puritas-summaries.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v2.1.0/puritas-summaries.duckdb) | 451.16 MB | Work and section summaries, themes, and Scripture references |
+| [puritas-ontology.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v2.1.0/puritas-ontology.duckdb) | 20.72 MB | Subject branches and concepts, work classifications, reading profiles, work similarity, and author profiles |
 
 Download all three with GitHub CLI, or use the individual links above.
 
 ```sh
-gh release download v2.0.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir ./databases
+gh release download v2.1.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir ./databases
 ```
 
 Open a file read-only with DuckDB. For example, using [uv](https://docs.astral.sh/uv/) and the DuckDB version used for the snapshot:
@@ -106,7 +106,7 @@ npm run build
 npm run preview
 ```
 
-`data:release` downloads the three pinned release assets, verifies their SHA-256 checksums, and exports the data Astro uses. It needs about 2.14 GB of temporary download space. If you have already downloaded the files, you can reuse them:
+`data:release` downloads the three pinned release assets, verifies their SHA-256 checksums, and exports the data Astro uses. It needs about 2.15 GB of temporary download space. If you have already downloaded the files, you can reuse them:
 
 ```sh
 npm run data:local -- --db-dir ./databases

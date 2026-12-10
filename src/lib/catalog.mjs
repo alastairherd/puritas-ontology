@@ -2,10 +2,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 let catalog;
+let workMap;
 export function getCatalog() {
   if (!catalog) {
     try {
       catalog = JSON.parse(readFileSync('.generated/catalog.json', 'utf8'));
+      workMap = new Map(catalog.works.map((work) => [work.id, work]));
     } catch (error) {
       if (error.code === 'ENOENT') {
         throw new Error('Run npm run data:local or npm run data:release before starting Astro.', { cause: error });
@@ -14,6 +16,11 @@ export function getCatalog() {
     }
   }
   return catalog;
+}
+
+export function getWork(id) {
+  getCatalog();
+  return workMap.get(id);
 }
 
 export function authorSlug(name) {
