@@ -11,6 +11,10 @@ const { work } = Astro.props;
 const { branches } = getCatalog();
 const tags = [...new Set([work.topic, ...(work.secondary ?? [])].filter(Boolean))];
 const warnings = textList(work.warnings);
+const parse = (value) => { try { const v = JSON.parse(value ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const structure = parse(work.structure).filter((part) => part && part.content);
+const claims = textList(work.key_claims);
+const opponents = parse(work.opponents).filter((o) => o && o.who);
 const references = [...new Map(work.references.filter(({ ref }) => ref).map((item) => [item.ref, item])).values()];
 ---
 <Library title={work.title} description={work.description ?? undefined}>
@@ -32,9 +36,21 @@ const references = [...new Map(work.references.filter(({ ref }) => ref).map((ite
       <div class="detail-panel">
         <h2>Summary</h2>
         {work.description && <p class="lead" data-pagefind-weight="2">{work.description}</p>}
-        {[['Overview', work.overview], ['Thesis', work.thesis], ['Argument', work.argument]].map(([label, content]) => content && (
+        {[['Overview', work.overview], ['Thesis', work.thesis]].map(([label, content]) => content && (
           <section class="summary-block"><h3>{label}</h3><p>{content}</p></section>
         ))}
+        {claims.length > 0 && <section class="summary-block"><h3>Key claims</h3><ul>{claims.map((claim) => <li>{claim}</li>)}</ul></section>}
+        {opponents.length > 0 && <section class="summary-block"><h3>Argues against</h3><ul>{opponents.map((o) => <li><strong>{o.who}</strong>{o.on && `: ${o.on}`}</li>)}</ul></section>}
+        {structure.length > 0 ? <section class="summary-block"><h3>Structure</h3><ul class="structure-list">{structure.map((part) => {
+          const text = String(part.sections ?? '').trim();
+          const first = text.match(/\d+/)?.[0];
+          const label = /^\d+$/.test(text) ? `Section ${text}` : `Sections ${text}`;
+          const href = first ? `${path(`work/${work.id}/sections/`)}#section-${first}` : path(`work/${work.id}/sections/`);
+          return <li>{work.sections.length > 0 ? <a href={href}>{label}</a> : <span>{label}</span>}: {part.content}</li>;
+        })}</ul></section> : work.argument && <section class="summary-block"><h3>Argument</h3><p>{work.argument}</p></section>}
+        {(work.occasion || work.audience) && <section class="summary-block"><h3>Occasion and audience</h3>
+          {work.occasion && <p>{work.occasion}</p>}{work.audience && <p>{work.audience}</p>}
+        </section>}
         {!work.description && !work.overview && !work.thesis && !work.argument && <p>A summary is unavailable for this work.</p>}
         {(work.confidence || warnings.length > 0) && <details data-pagefind-ignore>
           <summary>Summary notes</summary>

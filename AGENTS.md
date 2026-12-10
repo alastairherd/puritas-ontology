@@ -4,10 +4,10 @@ Use the ontology to shortlist sources for the reader's question. Check work and 
 
 ## Set up the database tools
 
-From this repository's root, download the datasets from the [v1.0.0 release](https://github.com/alastairherd/puritas-ontology/releases/tag/v1.0.0) into `databases/`. If you already have them, pass `--db-dir PATH` before the subcommand. The commands use uv to run Python with DuckDB 2.0.1, open the databases read-only, and return JSON. The Astro site does not need to be running.
+From this repository's root, download the datasets from the [v2.0.0 release](https://github.com/alastairherd/puritas-ontology/releases/tag/v2.0.0) into `databases/`. If you already have them, pass `--db-dir PATH` before the subcommand. The commands use uv to run Python with DuckDB 2.0.1, open the databases read-only, and return JSON. The Astro site does not need to be running.
 
 ```sh
-gh release download v1.0.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir databases
+gh release download v2.0.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir databases
 uv run --script scripts/query_library.py --help
 ```
 
@@ -39,8 +39,27 @@ Use the generated classifications and summaries to find candidates. Verify inter
 | Database | Tables useful for research |
 | --- | --- |
 | `puritas-ontology.duckdb` | `branches`, `concepts`, `works`, `work_concepts`, `work_facets`, `author_concepts`, `author_similarity` |
-| `puritas-summaries.duckdb` | `summaries`, `sections`, `book_scripture`, `book_themes` |
+| `puritas-summaries.duckdb` | `summaries`, `sections`, `book_scripture`, `section_scripture`, `book_themes` |
 | `puritas.duckdb` | `books`, `passages`, `book_completeness`, `book_gaps`, `gap_supplements` |
+
+The summaries were written by Muse Ember 1.1 (high reasoning), which read each work in full (December 2026, prompt v4).
+- **`summaries`** has one row per work:
+  - `one_line`, `overview`, `thesis`
+  - `structure`: a map of section ranges
+  - `key_claims`
+  - `opponents`: who the work argues against, and on what point
+  - `themes`, `audience`, `occasion`
+  - `scripture_expounded`, `scripture_cited`
+  - `notable`, `confidence`, `warnings`
+  - `argument` and `scripture` are compatibility fields built from `structure` and the two Scripture lists.
+- **`sections`** has one row per section:
+  - `section_type`, `summary`, `key_points`
+  - `scripture`, plus `scripture_found`: whether the reference's numbers are printed in the section
+  - `people_and_works`
+  - `anchor`, a short quotation from the section, with `anchor_match` (exact, short, fuzzy or none) and `anchor_passage`, the passage that contains it
+  - for commentaries, `expounds`: the verse range the section explains, with `expounds_found`
+- **`book_scripture.kind`** separates the passages a work expounds from those it only cites.
+- **`section_scripture`** lists every section-level reference, so you can find where a verse is discussed.
 
 Join using `book_id`, which corresponds to `puritas.duckdb`'s `books.id`. Use `https://drive.google.com/file/d/BOOK_ID/view` for the Project Puritas edition. The `books.eebo_url` column provides an EEBO source where available. Recovered gap text has its own source and edition information in `gap_supplements`.
 

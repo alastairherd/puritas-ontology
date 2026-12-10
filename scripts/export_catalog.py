@@ -19,11 +19,11 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 BIOGRAPHIES = ROOT / "data" / "author-biographies.json"
-RELEASE = "https://github.com/alastairherd/puritas-ontology/releases/download/v1.0.0/"
+RELEASE = "https://github.com/alastairherd/puritas-ontology/releases/download/v2.0.0/"
 DATABASES = {
     "corpus": ("puritas.duckdb", "e75f54fb8ee3ee9bb688a721491f080ec441a46bd5ba2576aa805cbd608fcf3a"),
-    "summaries": ("puritas-summaries.duckdb", "3fbc4a8439a2b8a52a45ff8a8664e1e2d30ae3733ee260b4dba427443a9bb75a"),
-    "ontology": ("puritas-ontology.duckdb", "ebdc71a8dd99fa6984123010ac82dbcf3f630379e90c1be092a193fed720b102"),
+    "summaries": ("puritas-summaries.duckdb", "c5adf9432bb719a70056613f06b3365f0d4ad4aaffcd1b6ce53d25c19295924c"),
+    "ontology": ("puritas-ontology.duckdb", "c6978559b400bd9c9d70da2235d977f1a85fbaead736f2e92dd33371f9fac00f"),
 }
 
 
@@ -75,7 +75,8 @@ def export(directory):
                    coalesce(s.words, o.words) AS words, o.main_concept AS topic,
                    o.main_branch AS branch, o.form, o.region, o.secondary,
                    coalesce(m.one_line, o.one_line) AS description, m.overview, m.thesis,
-                   m.argument, m.confidence, m.warnings, c.missing_page_gaps AS gaps
+                   m.argument, m.structure, m.key_claims, m.opponents, m.occasion, m.audience,
+                   m.confidence, m.warnings, c.missing_page_gaps AS gaps
             FROM corpus.books b
             LEFT JOIN ontology.works o ON o.book_id = b.id
             LEFT JOIN summaries.books s ON s.book_id = b.id

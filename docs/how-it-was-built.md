@@ -11,20 +11,21 @@ The library turns 7,117 works from the Project Puritas collection into three Duc
 
 ## 2. Summaries
 
-Each work has a one-line summary, an overview, its thesis, the course of its argument, its themes and audience, and its Scripture references. Every section also has a summary and key points, giving 84,143 sections in all.
+Each work has a one-line summary, an overview, its thesis, a map of its structure, its key claims, the opponents it argues against, its themes, audience and occasion, and the Scripture it expounds and cites. Every section has a summary, key points, its Scripture references, the people and books it discusses, and an anchor quotation, giving 147,308 sections in all. Sections of commentaries also record the verse range they explain.
 
-- **Passes:** works up to 60,000 words were summarised in a single call. Longer works were summarised in chunks, and the chunk notes were then combined. Luna 6 has a 1 million token context, so it read works of up to 550,000 words in one pass.
-- **Anchors:** each section summary carries a short quotation from the section, checked word for word against the passages. This ties every section summary to the passages it covers.
-- **Models:** most works were summarised with DeepSeek V4.1 Flash on OpenCode Go. Large works went to Luna 6 through Codex, and some of the largest ran on DeepSeek V4.1 Flash through Mistral Vibe.
+- **Model:** Muse Ember 1.1 with high reasoning, called through Meta's API, read every work in full in December 2026. It replaced a first version made with DeepSeek V4.1 Flash and Luna 6. In a blind comparison on 10 works, the new summaries scored 4.35 out of 5 per section, against 3.17.
+- **Passes:** works are split into sections of up to 5,000 words. One call reads up to 40 sections or 400,000 words. Longer works are read in several passes, and a final call combines the pass notes into the work's entry.
+- **Anchors:** each section summary carries a short quotation from the section. 96.0% are found in the section's text, word for word or with a small spelling difference, and each records the passage it comes from.
+- **Checks:** every reply is validated. Each section needs a summary and each work an overview, and a reply that fails is asked again.
 
 The result is `puritas-summaries.duckdb`.
 
 ## 3. Subject ontology
 
-- **Taxonomy:** the 53,511 theme tags from the summaries were grouped into a taxonomy drafted with Claude: 8 branches, 65 concepts, and facets for form, region, origin and opponents.
+- **Taxonomy:** the theme tags from the first summaries were grouped into a taxonomy drafted with Claude: 8 branches, 65 concepts, and facets for form, region, origin and opponents.
 - **Trial:** the draft was tried on 300 works and 500 tags. A Claude reviewer graded 60 of each, and the taxonomy was revised from the grades.
-- **Classification:** Jev 1.14, a decision model on OpenCode Go, classified every work in two steps. It picked the branch and facets first, then the concept within each likely branch. That took 14,223 calls and 27.5 million input tokens.
-- **Re-check:** 3,576 works where Jev's combined confidence was below 0.7 were re-checked by DeepSeek V4.1 Flash on Mistral Vibe.
+- **Classification:** SubQ Snap 1.3, a decision model, classified every work from its summary in two steps. It picked the branch and facets first, then the concept within each likely branch. That took 14,534 calls and 24.9 million input tokens.
+- **Re-check:** for the 4,542 works where Snap's combined confidence was below 0.7, the classification Ember made while reading the whole text is used instead.
 - **Derived data:** author profiles, similar authors and per-concept statistics were then computed in DuckDB without further model calls.
 
 The result is `puritas-ontology.duckdb`.
@@ -39,21 +40,17 @@ The Astro site is generated from the three databases and published on GitLab Pag
 
 ## What it would have cost on the API
 
-The model work came to about 571 million input tokens and 19 million output tokens. Nearly all of it is summarising, because every word of every work has to be read at least once.
+The model work came to about 713 million input tokens and 139 million output tokens. Nearly all of it is summarising, because every word of every work has to be read at least once.
 
 | Job | Model | Input tokens | Output tokens | Pay-as-you-go cost |
 | --- | --- | ---: | ---: | ---: |
-| Summaries, 6,247 works | DeepSeek V4.1 Flash | 344.7M | 12.8M | $119 |
-| Summaries, 866 works | Luna 6 | 185.0M | 5.5M | $21 |
-| Ontology classification | Jev 1.14 | 27.5M | — | $1 |
-| Ontology re-check, 3,576 works | DeepSeek V4.1 Flash | 8.7M | 0.9M | $4 |
+| Summaries, 7,113 works | Muse Ember 1.1 | 682.7M | 138.9M | $96 |
+| Ontology classification | SubQ Snap 1.3 | 24.9M | — | free |
 | Author biographies | Terra 6.1 | 5.0M | 0.2M | $5 |
-| **Total** | | **571M** | **19.4M** | **about $150** |
+| **Total** | | **713M** | **139M** | **about $101** |
 
-Prices are per million tokens at standard pay-as-you-go rates: DeepSeek V4.1 Flash $0.30 input and $1.20 output, Luna 6 $0.10 and $0.50, Terra 6.1 $1 and $5, and Jev $0.042 input. Trial runs and the gap-page transcriptions add a little more. The coding work that built the pipeline and the site, done with coding agents, is not included.
+Prices are per million tokens at Meta's and OpenAI's listed rates: Muse Ember 1.1 $0.07 input and $0.35 output, Terra 6.1 $1 and $5. SubQ lists Snap as free. Output tokens include Ember's reasoning, 69.2 million tokens. The first version of the summaries and ontology (DeepSeek V4.1 Flash, Luna 6 and Jev 1.14: 571 million input tokens) would have cost about $145. The coding work that built the pipeline and the site, done with coding agents, is not included.
 
-## Why subscriptions instead of the API
+## Subscriptions and APIs
 
-This job reads far more than it writes: about 30 input tokens for every output token. Per-token pricing grows with the size of the corpus, so a 393 million word collection is expensive to process even with a cheap model.
-
-OpenCode Go, Mistral Vibe and the ChatGPT plan behind Codex each come with a token allowance that renews on a schedule. The summaries ran as a queue that worked through each allowance and picked up again after it renewed. Spread across the three plans, the whole corpus was summarised within allowances that were already paid for. The only per-token charges were $1.29 for the Jev classification and its trials, and less than a euro for a handful of works run on the Mistral API.
+This job reads far more than it writes. The first version of the summaries ran as a queue through the token allowances of OpenCode Go, Mistral Vibe and the ChatGPT plan behind Codex, picking up again each time an allowance renewed. The second version called Meta's API directly: at $0.07 per million input tokens, reading the whole 393 million word corpus with a reasoning model costs under $100.

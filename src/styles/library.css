@@ -264,3 +264,5 @@ h1 + .catalogue-field { margin-top: 1rem; }
 .results-status { margin-block: 1.1rem .65rem; }
 .summary-block { margin-block: 1.2rem; }
 .summary-block p, .source-list p { white-space: pre-line; }
+.summary-block ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.summary-block li + li { margin-top: 0.35rem; }
