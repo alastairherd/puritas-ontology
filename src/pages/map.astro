@@ -1,0 +1,100 @@
+---
+import Library from '../layouts/Library.astro';
+import { getCatalog } from '../lib/catalog.mjs';
+import { human, path } from '../lib/paths.mjs';
+
+const { branches, topics, facets = [] } = getCatalog();
+const byFacet = (name) => facets.filter((item) => item.facet === name);
+const forms = byFacet('form');
+const regions = byFacet('region');
+const opponents = byFacet('opponent');
+const mapMeta = JSON.stringify({ branches, topics, facets }).replaceAll('<', '\\u003c');
+---
+<Library
+  title="Library map"
+  active="map/"
+  wide={true}
+  description="Interactive treemap of the Puritan Library across 8 branches, 65 subjects, and 7,113 works sized by word count."
+>
+  <div class="map-head">
+    <h1>Library map</h1>
+    <p>Eight branches, sixty-five subjects, and every classified work sized by word count. Click a subject to zoom in; hover any tile for details.</p>
+  </div>
+
+  <form class="map-controls" data-map-controls>
+    <label class="map-field map-field-find">
+      <span>Find</span>
+      <input type="search" name="q" maxlength="240" placeholder="Title, author, subject…" />
+    </label>
+    <label class="map-field">
+      <span>Colour by</span>
+      <select name="color">
+        <option value="branch">Branch</option>
+        <option value="form">Form</option>
+        <option value="region">Region</option>
+        <option value="date">Date</option>
+      </select>
+    </label>
+    <label class="map-field">
+      <span>Form</span>
+      <select name="form">
+        <option value="">All forms</option>
+        {forms.map((item) => <option value={item.value}>{human(item.value)}</option>)}
+      </select>
+    </label>
+    <label class="map-field">
+      <span>Region</span>
+      <select name="region">
+        <option value="">All regions</option>
+        {regions.map((item) => <option value={item.value}>{human(item.value)}</option>)}
+      </select>
+    </label>
+    <label class="map-field">
+      <span>Opponent</span>
+      <select name="opponent">
+        <option value="">All opponents</option>
+        <option value="__any__">Any named opponent</option>
+        {opponents.map((item) => <option value={item.value}>{human(item.value)}</option>)}
+      </select>
+    </label>
+    <label class="map-toggle">
+      <input type="checkbox" name="secondary" value="1" />
+      <span>Show secondary subjects</span>
+    </label>
+    <button class="button button-outline map-reset" type="button" data-map-reset>Reset</button>
+  </form>
+
+  <div class="map-bar">
+    <nav class="map-breadcrumb" aria-label="Treemap location" data-map-breadcrumb></nav>
+    <div class="map-bar-meta">
+      <span class="map-stats" data-map-stats></span>
+      <span class="map-find-status" data-map-find-status hidden></span>
+      <a class="text-link" href={path('browse/')} data-map-browse-link>Open in All works →</a>
+    </div>
+  </div>
+
+  <div class="map-legend" aria-label="Colour legend" data-map-legend></div>
+
+  <p class="result-note" data-map-status role="status" hidden></p>
+
+  <div class="map-stage" data-map-stage>
+    <canvas class="map-canvas" data-map-canvas aria-label="Interactive treemap of Puritan Library works"></canvas>
+    <div class="map-selection" data-map-selection hidden></div>
+  </div>
+
+  <div class="map-tooltip" data-map-tooltip role="status" hidden></div>
+
+  <details class="map-works-drawer" data-map-drawer hidden>
+    <summary data-map-drawer-summary>Works in this view</summary>
+    <ul class="catalogue-list" data-map-drawer-list></ul>
+  </details>
+
+  <noscript>
+    <p class="empty">Enable JavaScript to use the interactive treemap, or browse through <a href={path('subjects/')}>Subjects</a> and <a href={path('browse/')}>All works</a>.</p>
+  </noscript>
+</Library>
+<script type="application/json" id="map-meta" set:html={mapMeta}></script>
+<script>
+  import { initLibraryMap } from '../lib/map-view.mjs';
+  initLibraryMap();
+</script>

@@ -29,7 +29,7 @@ const featured = featuredTitles.map(([author, title]) => works.find((work) => wo
   </section>
   <p class="catalogue-stats">{works.length.toLocaleString('en-GB')} works · {authors.length.toLocaleString('en-GB')} authors · {topics.length} subjects</p>
   <section class="catalogue-section">
-    <h2>Explore by subject</h2>
+    <div class="section-head"><h2>Explore by subject</h2><a class="text-link" href={path('map/')}>Open library map →</a></div>
     <ul class="branch-links">
       {branches.map((branch) => (
         <li><a href={path('browse/', { branch: branch.id })}><strong>{branch.label}</strong><span>{branch.works.toLocaleString('en-GB')} works</span></a></li>

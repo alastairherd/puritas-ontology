@@ -10,6 +10,7 @@ from contextlib import closing
 from hashlib import file_digest
 import json
 from pathlib import Path
+import re
 import shutil
 import tempfile
 from urllib.parse import urlsplit
@@ -63,6 +64,37 @@ def web_url(value):
         return None
 
 
+IMPRINT_RE = re.compile(
+    r"(?:printed|imprinted|published|london|edinburgh|oxford|cambridge|boston|glasgow|dublin|amsterdam|leyden|rotterdam|anno|dom\.?)[^\n]{0,80}?\b(1[567]\d{2})\b",
+    re.I,
+)
+OCC_YEAR_RE = re.compile(
+    r"(?:printed|published|preached|delivered|dated|written|composed|london|edinburgh|oxford|cambridge|boston)[^.]{0,60}?\b(1[567]\d{2})\b",
+    re.I,
+)
+YEAR_RE = re.compile(r"\b(1[567]\d{2})\b")
+
+
+def extract_year(title_page, occasion, description, overview):
+    text = title_page or ""
+    matches = IMPRINT_RE.findall(text)
+    if matches:
+        return int(matches[-1])
+    matches = OCC_YEAR_RE.findall(occasion or "")
+    if matches:
+        return int(matches[0])
+    if len(text) < 1500:
+        years = [int(y) for y in YEAR_RE.findall(text) if 1500 <= int(y) <= 1799]
+        if years:
+            return years[-1]
+    for field in (occasion, description, overview):
+        years = [int(y) for y in YEAR_RE.findall(field or "") if 1500 <= int(y) <= 1799]
+        if years:
+            return years[0]
+    years = [int(y) for y in YEAR_RE.findall(text) if 1500 <= int(y) <= 1799]
+    return years[0] if years else None
+
+
 def export(directory):
     with closing(duckdb.connect(config={"threads": "2"})) as db:
         for schema, (name, _) in DATABASES.items():
@@ -73,7 +105,7 @@ def export(directory):
         works = rows(db, """
             SELECT b.id, b.title, b.author, b.genre, b.eebo_url AS eebo, b.passages,
                    coalesce(s.words, o.words) AS words, o.main_concept AS topic,
-                   o.main_branch AS branch, o.form, o.region, o.secondary,
+                   o.main_branch AS branch, o.form, o.region, o.secondary, o.opponents AS opponent_facets,
                    coalesce(m.one_line, o.one_line) AS description, m.overview, m.thesis,
                    m.argument, m.structure, m.key_claims, m.opponents, m.occasion, m.audience,
                    m.confidence, m.warnings, c.missing_page_gaps AS gaps
@@ -116,6 +148,12 @@ def export(directory):
             WHERE weight > 0 QUALIFY row_number() OVER (PARTITION BY author ORDER BY weight DESC, concept) <= 8
             ORDER BY author, weight DESC, concept
         """)
+        title_pages = dict(db.execute("SELECT book_id, text FROM corpus.passages WHERE ordinal = 1").fetchall())
+        facets = rows(db, """
+            SELECT facet, value, description FROM ontology.facet_values
+            WHERE facet IN ('form', 'region', 'opponent') AND value <> 'none'
+            ORDER BY facet, value
+        """)
 
     branch_counts = Counter(work["branch"] for work in works)
     for branch in branches:
@@ -128,6 +166,7 @@ def export(directory):
     for work in works:
         book_id = work["id"]
         work["eebo"] = web_url(work["eebo"])
+        work["year"] = extract_year(title_pages.get(book_id), work["occasion"], work["description"], work["overview"])
         work["sections"] = sections[book_id]
         work["references"] = references[book_id]
         work["themes"] = themes[book_id]
@@ -137,7 +176,7 @@ def export(directory):
 
     data = {
         "works": works, "authors": authors, "branches": branches, "topics": topics,
-        "passages": sum(work["passages"] or 0 for work in works),
+        "facets": facets, "passages": sum(work["passages"] or 0 for work in works),
     }
     generated = ROOT / ".generated"
     generated.mkdir(exist_ok=True)

@@ -2,10 +2,10 @@
 import { path, release } from '../lib/paths.mjs';
 import '../styles/library.css';
 
-const { title, active, description = 'Search and browse the Project Puritas catalogue, summaries and subject ontology.' } = Astro.props;
+const { title, active, wide = false, description = 'Search and browse the Project Puritas catalogue, summaries and subject ontology.' } = Astro.props;
 const links = [
   ['Explore', ''], ['Search', 'search/'], ['Subjects', 'subjects/'],
-  ['Authors', 'authors/'], ['All works', 'browse/'],
+  ['Map', 'map/'], ['Authors', 'authors/'], ['All works', 'browse/'],
 ];
 ---
 <!doctype html>
@@ -27,7 +27,7 @@ const links = [
         </nav>
       </div>
     </header>
-    <main id="main" class="wrap"><slot /></main>
+    <main id="main" class={wide ? 'wrap wrap-wide' : 'wrap'}><slot /></main>
     <footer class="wrap site-footer">
       <span>Puritan Library</span>
       <span><a href={release}>Download the DuckDB datasets</a></span>

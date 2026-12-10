@@ -7,6 +7,7 @@ const { branches, topics } = getCatalog();
 ---
 <Library title="Subjects" active="subjects/">
   <h1>Subjects</h1>
+  <p class="catalogue-stats"><a class="text-link" href={path('map/')}>Explore all 65 subjects on the treemap →</a></p>
   <nav class="chip-list catalogue-stats" aria-label="Branches">
     {branches.map((branch) => <a class="chip" href={`#${branch.id}`}>{branch.label}</a>)}
   </nav>
