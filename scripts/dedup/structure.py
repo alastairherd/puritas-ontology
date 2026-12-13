@@ -64,8 +64,17 @@ def divisions(page):
     check(not stack, "Unbalanced div elements")
 
 
+def before_recovery(data, audit):
+    for edit in reversed(audit.get("recoveries", [])):
+        a, b = edit["start"], edit["end"]
+        check(digest(data[a:b]) == edit["sha256"], "Unexpected recovery content")
+        data = data[:a] + edit["prior"].encode() + data[b:]
+    return data
+
+
 def restore(clean, audit):
     """Recreate the input XHTML using only cleaned bytes and the recorded references."""
+    clean = before_recovery(clean, audit)
     check(digest(clean) == audit["clean_sha256"], "Unexpected cleaned document")
     result = bytearray()
     cursor = 0

@@ -134,6 +134,7 @@ def main():
     root, out = args.root.resolve(), args.out.resolve()
     changed = load_trial(root, out)
     summaries = json.loads((out / "summaries.json").read_bytes())
+    fresh = all("regenerated" in item for item in summaries.values())
     with (out / "joins.csv").open("w") as f, (out / "editions.csv").open("w") as g:
         joins = csv.writer(f)
         joins.writerow(["TCP", "File", "Left page", "Right page", "Left ending", "Right beginning"])
@@ -155,14 +156,17 @@ def main():
             "gateway_errors",
             "unmatched_windows",
         ]
-        books.writerow(keys + ["preserved_summaries", "boundary_excerpts", "TCP source", "Project Puritas"])
+        coverage = (
+            ["regenerated", "recovered_words"] if fresh else ["preserved_summaries", "boundary_excerpts"]
+        )
+        books.writerow(keys + coverage + ["TCP source", "Project Puritas"])
         for bid, r in changed.items():
             verify_epub(root, out, r, joins)
             books.writerow(
                 [r[k] for k in keys]
                 + [
-                    summaries[bid]["matched"],
-                    summaries[bid]["excerpts"],
+                    summaries[bid]["regenerated" if fresh else "matched"],
+                    r.get("recovered_words", 0) if fresh else summaries[bid]["excerpts"],
                     "https://github.com/textcreationpartnership/" + r["tcp_id"],
                     "https://drive.google.com/file/d/" + bid + "/view",
                 ]
@@ -185,8 +189,30 @@ def main():
     totals["new_passages_affected"] = sum(r["passages"] for r in changed.values())
     totals["joins"] = sum(len(r["joins"]) for r in changed.values())
     totals["affected"] = len(changed)
-    for key in ("matched", "excerpts", "excerpt_words"):
+    if fresh:
+        totals["recovered_words"] = sum(r.get("recovered_words", 0) for r in changed.values())
+    for key in ("regenerated",) if fresh else ("matched", "excerpts", "excerpt_words"):
         totals[key] = sum(s[key] for s in summaries.values())
+    if fresh:
+        totals["isolated_rereads"] = sum(len(s["isolated_sections"]) for s in summaries.values())
+        totals["excerpt_anchors"] = sum(len(s["excerpt_anchors"]) for s in summaries.values())
+        with closing(duckdb.connect(str(out / "databases/puritas-summaries.duckdb"), read_only=True)) as db:
+            for alias, name in [("corpus", "puritas"), ("ontology", "puritas-ontology")]:
+                path = str(out / "databases" / (name + ".duckdb")).replace("'", "''")
+                db.execute(f"attach '{path}' as {alias} (read_only)")
+            check(
+                not db.execute("""select s.book_id from sections s
+                left join corpus.passages p on p.book_id=s.book_id and p.ordinal=s.anchor_passage
+                where s.book_id in (select book_id from corpus.passage_map)
+                  and (p.ordinal is null or not coalesce(contains(p.text,s.anchor),false) or s.anchor=''
+                  or s.anchor_passage not between s.first_passage and s.last_passage
+                  or s.summary is null or trim(s.summary)='' or s.section_type='excerpt')""").fetchone(),
+                "Unverified quotation or missing summary",
+            )
+            totals["reassessed"] = db.execute("""select count(*) from ontology.works w join classification c
+                using(book_id) where c.valid and w.source='ember_v5_trial' and w.book_id in
+                (select book_id from corpus.passage_map)""").fetchone()[0]
+            check(totals["reassessed"] == len(changed), "Missing classification")
     (out / "verified.json").write_text(json.dumps(totals, indent=2) + "\n")
     print(totals)
 

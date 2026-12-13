@@ -61,3 +61,49 @@ The result identifies current passage 4002. Omitting the flag uses current ordin
 The metadata step uses local data only. It retains a section summary only when every segment still maps to a contiguous range with both boundaries intact. Where a range changes, it supplies a labelled opening excerpt. `retained_sections` links reused section numbers. The book-level model prose, conceptual labels, similarity scores and profiles are inherited. Obsolete structure links are suppressed for the corrected books. Existing warnings refer to the original files. Author and concept word totals, section-level reference lookups and search indexes are rebuilt.
 
 A publication run would need fresh model summaries, classification review and a decision on the inherited source gaps. The trial does not change the release URLs, deployed site, existing databases or source EPUBs. It does not address near-duplicates, repetitions within a single export, or shared material across editions.
+
+## Recovery and fresh summaries
+
+The second trial lives in `Research/dedup-trial/recovered`. It builds on the validated deduplication run. Its edition audit reports recovered catalogue words and freshly generated sections. The TCP order scores still describe the retained original containers. A separate comparison covers the restored material.
+
+Four failed exports interrupted the original EPUBs. In the matching TCP editions, the parent divisions contain the following material outside their surviving child divisions.
+
+* [Attersoll on Numbers](https://github.com/textcreationpartnership/A22507) has a heading, 42 paragraphs on printed pages 1–14 with 102 marginal notes, and a closing FINIS before the errata. The introduction occupies passages 38–92. The first chapter starts at 93.
+* [Poole, volume 1](https://github.com/textcreationpartnership/A55363) has the heading for his English Synopsis. [Roberts](https://github.com/textcreationpartnership/A57385) has the heading for Book III on printed page 191.
+* [Mayer, volumes 2–4](https://github.com/textcreationpartnership/A88989) has no direct text in the parent division. The repair removes the server response and adds no words.
+
+The converter preserves TCP spelling, italics, glyphs and marginalia. It joins line breaks within words and marks illegible text with the TCP extent. The new material can differ in spelling from the surrounding Project Puritas transcription. Each insertion has a TCP identifier and division number. Reversing these edits restores the input to the original deduplication manifest. The old citation map is recomputed from the positions of the retained containers so an old citation never includes a newly added segment.
+
+`verify_recovery.py` independently compares all visible additions with the direct TCP text, checks the corresponding passage text, checks longer blocks for prior occurrences under spelling normalisation, and checks the marked page gaps against the same editions. The trial does not supply material the TCP witnesses lack. Its seven affected incomplete editions retain 11 page-gap markers covering at least 20 pages and one illegible paragraph.
+
+### Reproduction in the private workspace
+
+Use the original local Python pipeline with DuckDB 2.0.1 and lxml 6.2.0. The four Ember commands below transmit text or summaries to Meta using the library's existing configured account. Check account pricing and limits before another run. The local cache contains private source-derived data. Keep it outside the checkout. A completed run can be inspected without network access.
+
+```bash
+scripts=astro-site/scripts/dedup
+trial="$PWD/Research/dedup-trial"
+out="$trial/new-recovery"
+python "$scripts/recover.py" . "$trial/validated" "$out" "$trial/tcp"
+python "$scripts/verify_recovery.py" . "$out" "$trial/tcp"
+python "$scripts/index_trial.py" . "$out" corpus
+python "$scripts/refresh.py" . "$out" all
+python "$scripts/reread.py" . "$out"
+python "$scripts/refine.py" . "$out"
+python "$scripts/reassess.py" . "$out"
+python "$scripts/rebuild.py" . "$out" summaries
+python "$scripts/rebuild.py" . "$out" ontology
+python "$scripts/verify.py" . "$out"
+```
+
+The summary run uses the library's v4.2 and commentary v4.3c prompts with Muse Ember 1.1. Each section gets a source check. A fuzzy or absent match or a summary flagged for length triggers an isolated reread. The final entry uses the checked sections in order. The importer locates each quotation literally in a passage in its own section. An unresolvable quotation becomes a continuous source excerpt recorded in `excerpt_anchors`. These are short text locators. Every section still has its own model summary.
+
+A second assessment applies the v5 rubric to the title page and the book and section summaries with the first classification withheld. The usual v5 aggregation and similarity builder runs against the new results. In the trial, the 17 revised works have source `ember_v5_trial`. The original Snap scores and rechecks for the other works are retained. Ember's confidence estimates need separate interpretation from Snap probabilities. `classifications.csv` compares the two readings and previous catalogue labels. The summaries and judgements are research aids. A matching quotation alone cannot establish the accuracy of every claim.
+
+The package needs the private workspace's pipeline scripts, its model configuration, and its saved v5 inputs. The existing library and public site continue to use the earlier release.
+
+### Classification review
+
+The whole-book and rubric readings disagreed on Baxter’s main subject. In [A Christian Directory](https://drive.google.com/file/d/1E_JoYQcS41N2LJuYDCqx5c64SRbI3CE5/view), passages 1, 2 and 4, Baxter explains that he treats practical directions as answers to implied cases of conscience. The trial uses `conscience_casuistry` as primary and keeps `general_divinity` as secondary. This source review is bound to the passage text, is recorded in the audit, and has no assigned probability. The assessment scores are retained for comparison.
+
+For Prynne the rubric selected treatise on the strength of the chronological argument, while the whole-book reading favoured controversial tract. Lightfoot’s collected works include translations despite the overall original-English label. Vermigli’s region refers to the English readership of the translation. Treat those labels as provisional.

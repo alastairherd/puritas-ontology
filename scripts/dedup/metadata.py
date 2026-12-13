@@ -113,9 +113,6 @@ def clone(db, skip=()):
 
 
 def build_metadata(root, out, dest, changed):
-    import build_v4_index
-    import puritas_index as pi
-
     note = (
         "Trial edition. The overview and classification come from the original EPUB. "
         "Section summaries cover matching text only. Opening excerpts mark boundaries "
@@ -160,9 +157,34 @@ def build_metadata(root, out, dest, changed):
             "Invalid section or anchor",
         )
         db.execute("checkpoint")
+    index_summaries(root, dest)
+    with closing(connect(root, dest, "puritas-ontology.duckdb")) as db:
+        clone(db)
+        for bid, r in changed.items():
+            db.execute("update works set words=? where book_id=?", [r["words"], bid])
+        db.execute(
+            "update authors set words=(select sum(w.words) from works w where w.author=authors.author)"
+        )
+        db.execute("""update concept_stats set words_primary=coalesce((
+            select sum(w.words) from works w where w.main_concept=concept_stats.concept),0)""")
+        db.execute("insert into meta values ('trial', ?)", [json.dumps(note)])
+        totals = [
+            db.execute(f"select sum({col}) from {t}").fetchone()[0]
+            for t, col in [("works", "words"), ("authors", "words"), ("concept_stats", "words_primary")]
+        ]
+        check(len(set(totals)) == 1, "Inconsistent ontology counts")
+        print("Classified words", totals[0], flush=True)
+        db.execute("checkpoint")
+    (out / "summaries.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
+def index_summaries(root, dest):
     # Existing builder regenerates lookup tables and both BM25 indexes. Load the
     # locally installed extension directly, with no network install or live writes.
     import duckdb
+
+    import build_v4_index
+    import puritas_index as pi
 
     def local(path, read_only=False):
         check(path == dest / "puritas-summaries.duckdb" and not read_only, "Wrong summary destination")
@@ -184,21 +206,3 @@ def build_metadata(root, out, dest, changed):
         build_v4_index.main()
     finally:
         build_v4_index.DB, pi.connect = old_db, old_connect
-    with closing(connect(root, dest, "puritas-ontology.duckdb")) as db:
-        clone(db)
-        for bid, r in changed.items():
-            db.execute("update works set words=? where book_id=?", [r["words"], bid])
-        db.execute(
-            "update authors set words=(select sum(w.words) from works w where w.author=authors.author)"
-        )
-        db.execute("""update concept_stats set words_primary=coalesce((
-            select sum(w.words) from works w where w.main_concept=concept_stats.concept),0)""")
-        db.execute("insert into meta values ('trial', ?)", [json.dumps(note)])
-        totals = [
-            db.execute(f"select sum({col}) from {t}").fetchone()[0]
-            for t, col in [("works", "words"), ("authors", "words"), ("concept_stats", "words_primary")]
-        ]
-        check(len(set(totals)) == 1, "Inconsistent ontology counts")
-        print("Classified words", totals[0], flush=True)
-        db.execute("checkpoint")
-    (out / "summaries.json").write_text(json.dumps(report, indent=2) + "\n")

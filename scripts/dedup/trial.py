@@ -61,15 +61,21 @@ def spans(raw):
     return positions, seq
 
 
-def map_passages(raw, audit, old, new):
+def map_passages(raw, audit, old, new, recovered=None):
     positions, total = spans(raw)
     original = [p for row in old for p in row[7].split("\n\n")]
     current = [p for row in new for p in row[7].split("\n\n")]
     check(total == len(original), f"Segment mismatch {total} vs {len(original)}")
     targets = [None] * total
     offset = 0
-    for page in audit["kept"]:
+    if recovered is not None:
+        restored, count = spans(recovered)
+        check(count == len(current), "Recovered length mismatch")
+    for i, page in enumerate(audit["kept"], 1):
         a, b = positions[page, 0]
+        if recovered is not None:
+            offset, end = restored[i, 0]
+            check(end - offset == b - a, "Retained page changed")
         targets[a:b] = range(offset, offset + b - a)
         offset += b - a
     check(offset == len(current), "New segment count mismatch")
