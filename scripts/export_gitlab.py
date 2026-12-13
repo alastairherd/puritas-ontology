@@ -16,6 +16,9 @@ def rewrite_docs(path):
     content = path.read_text(encoding="utf-8").replace(
         "Download all three with GitHub CLI", "Download all three from the command line"
     )
+    content = content.replace(
+        "https://alastairherd.github.io/puritas-ontology/", "https://puritas-ontology-058dd4.gitlab.io/"
+    )
     content = re.sub(
         r"^gh release download (\S+) --repo alastairherd/puritas-ontology "
         r"--pattern '\*\.duckdb' --dir (\S+)$",

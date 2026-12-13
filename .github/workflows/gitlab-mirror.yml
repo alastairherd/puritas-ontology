@@ -32,7 +32,8 @@ jobs:
 
           git clone --branch main git@gitlab.com:alastair26/puritas-ontology.git "$scratch/mirror"
           python3 scripts/export_gitlab.py "$scratch/export"
-          rsync -a --delete --exclude=/.git/ "$scratch/export/" "$scratch/mirror/"
+          # A clone and export can have identical timestamps and equal-length version strings.
+          rsync -a --checksum --delete --exclude=/.git/ "$scratch/export/" "$scratch/mirror/"
 
           git -C "$scratch/mirror" add --all
           if git -C "$scratch/mirror" diff --cached --quiet; then

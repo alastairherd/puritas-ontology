@@ -8,6 +8,16 @@ deploy-pages:
     - /tmp/puritas-build/bin/python scripts/mirror_release.py
     - /tmp/puritas-build/bin/python scripts/export_catalog.py --download
     - PAGES_URL="$CI_PAGES_URL" npm run build
+    - |
+      /tmp/puritas-build/bin/python - <<'PY'
+      from pathlib import Path
+      import sys
+      sys.path.insert(0, "scripts")
+      from export_catalog import RELEASE
+      expected = RELEASE.removesuffix("/downloads/").rstrip("/").replace("/releases/download/", "/releases/tag/")
+      if f'href="{expected}"' not in Path("dist/index.html").read_text():
+          raise SystemExit("Catalogue footer points to a different database release")
+      PY
   pages:
     publish: dist
   rules:
