@@ -93,6 +93,32 @@ def book(db, args):
 
 def passages(db, args):
     attach(db, args.db_dir, "corpus")
+    if args.original_ordinals and db.execute("""
+        SELECT count(*) FROM duckdb_tables()
+        WHERE database_name='corpus' AND schema_name='main' AND table_name='passage_map'
+    """).fetchone()[0] and db.execute("""
+        SELECT EXISTS (SELECT 1 FROM corpus.passage_map WHERE book_id=?)
+    """, [args.book_id]).fetchone()[0]:
+        return rows(db, """
+            WITH slices AS (
+                SELECT m.old_ordinal, m.new_ordinal, m.old_first_segment,
+                       string_split(p.text, chr(10)||chr(10))[
+                         m.new_first_segment-p.start_segment+1:m.new_last_segment-p.start_segment+1
+                       ] AS pieces
+                FROM corpus.passage_map m JOIN corpus.passages p
+                  ON p.book_id=m.book_id AND p.ordinal=m.new_ordinal
+                WHERE m.book_id=? AND m.old_ordinal>=? AND m.old_ordinal<?
+            ), restored AS (
+                SELECT old_ordinal AS original_ordinal,
+                       list(new_ordinal ORDER BY old_first_segment) AS current_ordinals,
+                       string_agg(array_to_string(pieces, chr(10)||chr(10)), chr(10)||chr(10)
+                                  ORDER BY old_first_segment) AS body
+                FROM slices GROUP BY old_ordinal
+            )
+            SELECT original_ordinal, current_ordinals, left(body,6000) AS text,
+                   length(body)>6000 AS truncated
+            FROM restored ORDER BY original_ordinal
+        """, [args.book_id, args.start, args.start + args.limit])
     return rows(db, """
         SELECT ordinal, heading, left(text, 6000) AS text,
                length(text) > 6000 AS truncated
@@ -123,6 +149,9 @@ def main():
     ):
         command = subcommands.add_parser(name)
         command.add_argument("book_id")
+        if name == "passages":
+            command.add_argument("--original-ordinals", action="store_true",
+                                 help="Read pre-cleanup passage numbers using the trial citation map")
         command.add_argument("--from", dest="start", type=int, default=1, metavar=start_meaning)
         command.add_argument("--limit", type=int, default=default_limit, choices=range(1, maximum + 1), metavar=f"1–{maximum}")
         command.set_defaults(run=run)

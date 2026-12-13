@@ -10,6 +10,8 @@ An AI agent can follow the same process. Give it a question and it can use the o
 
 This repository contains the Astro catalogue and its build scripts. [How the library was built](docs/how-it-was-built.md) explains each stage, the models used, and what the model work would have cost on the API. The [DuckDB release](https://github.com/alastairherd/puritas-ontology/releases/tag/v2.1.0) includes the full-text passage index, summaries, and subject classifications for local reading and analysis.
 
+The [structural deduplication trial](scripts/dedup/README.md) found overlapping exports in 17 EPUBs. Its corrected catalogue contains 365,751,895 words. The figures below describe the existing v2.1.0 release.
+
 ## From 393 million words to a shortlist
 
 The collection is too large to read straight through. Each layer of the library condenses the one beneath it. The summaries are about 1/66 the length of the source text, and the ontology reduces each work to about six labels. You can start with a subject label, use the summaries to choose what to read, and then go to the original passages.
