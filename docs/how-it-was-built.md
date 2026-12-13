@@ -5,20 +5,22 @@ The library turns 7,117 works from the Project Puritas collection into three Duc
 ## 1. Text and passages
 
 - **Download:** the public Project Puritas Google Drive collection was downloaded as EPUB files and checked against the Drive inventory.
-- **Index:** each EPUB was split into passages, each tagged with the heading it falls under. This gave 1.57 million passages and 393 million words. Scripture references were detected in each passage, and a BM25 full-text index was built over the text. The result is `puritas.duckdb`.
+- **Index:** each EPUB was split into passages, each tagged with the heading it falls under. The reviewed edition has 1,459,377 passages across 7,117 works and 365,765,932 catalogue words across the 7,113 classified works. Scripture references were detected in each passage, and a BM25 full-text index was built over the text. The result is `puritas.duckdb`.
 - **Completeness audit:** every work was checked for missing pages, duplicated pages, non-Latin gaps and abrupt endings, and 1,233 gaps were recorded.
 - **Gap recovery:** missing pages were looked for in other editions on the Christian Classics Ethereal Library, the Internet Archive and Regent College's rare-book scans. Regent's page images were transcribed by a model. A recovered passage was kept only if it could be aligned with the text around the gap, and 200 passed. They are stored in their own table, so the original passages stay as they were.
 
+The [v3.0.0 review](../scripts/dedup/README.md) removed overlapping exports from 17 EPUBs and recovered 14,037 words from TCP. The passage map preserves earlier citations. Twelve source gaps remain in the revised texts.
+
 ## 2. Summaries
 
-Each work has a one-line summary, an overview, its thesis, a map of its structure, its key claims, the opponents it argues against, its themes, audience and occasion, and the Scripture it expounds and cites. Every section has a summary, key points, its Scripture references, the people and books it discusses, and an anchor quotation, giving 147,308 sections in all. Sections of commentaries also record the verse range they explain.
+Each work has a one-line summary, an overview, its thesis, a map of its structure, its key claims, the opponents it argues against, its themes, audience and occasion, and the Scripture it expounds and cites. Every section has a summary, key points, its Scripture references, the people and books it discusses, and an anchor quotation, giving 142,831 sections in all. Sections of commentaries also record the verse range they explain.
 
 - **Model:** Muse Ember 1.1 with high reasoning, called through Meta's API, read every work in full in December 2026. It replaced a first version made with DeepSeek V4.1 Flash and Luna 6. In a blind comparison on 10 works, the new summaries scored 4.35 out of 5 per section, against 3.17.
 - **Passes:** works are split into sections of up to 5,000 words. One call reads up to 40 sections or 400,000 words. Longer works are read in several passes, and a final call combines the pass notes into the work's entry.
-- **Anchors:** each section summary carries a short quotation from the section. 96.0% are found in the section's text, word for word or with a small spelling difference, and each records the passage it comes from.
+- **Anchors:** each section summary carries a short quotation from the section. In the original run, 96.0% were found in the section's text, word for word or with a small spelling difference, and each records the passage it comes from.
 - **Checks:** every reply is validated. Each section needs a summary and each work an overview, and a reply that fails is asked again.
 
-The result is `puritas-summaries.duckdb`.
+The corrected edition includes 3,275 regenerated sections and 612 isolated rereads. Every revised anchor occurs literally in its section. Three use replacement excerpts. The result is `puritas-summaries.duckdb`.
 
 ## 3. Subject ontology
 
@@ -27,9 +29,9 @@ The result is `puritas-summaries.duckdb`.
 - **Why one choice wasn't enough:** a single softmax choice forces candidates to compete for probability mass. High-confidence picks squeezed out secondary subjects — leaving 98.9% of confident v4 Snap works with none — and forced mutually exclusive choices where multiple opponents or nuanced distinctions mattered.
 - **Multi-primitive scoring:** in v5, SubQ Snap 1.3 read each work's v4 summary (including its occasion and structural outline) and answered 87 independent questions in one call: 4 flat `choice` questions (main concept across all 65 subjects, form, region and origin), 65 independent `0–3` `score` rubrics for graded concept centrality, 14 independent `0–2` `score` rubrics for non-competing historical opponents, and 4 `0–3` reading-profile `score` axes (devotional/scholastic tone, polemical intensity, exegetical depth and pastoral register). That took 7,113 calls, 78.1 million input tokens and zero output tokens ($3.12 at list prices). Secondary coverage on previously Snap-only works rose from 1.1% to 79.1% (85.9% across the whole corpus), works with `region = 'unclear'` dropped from 328 to 15, and vague `other_opponent` tags dropped from 832 to 228.
 - **Adjudication:** all 2,252 works where Snap v5's main concept differed from Ember's whole-text label — or where Snap had low confidence and its graded top scorer disagreed with its flat pick — were reviewed in batches by Muse Ember 1.1 (high reasoning), which saw the work's metadata, both prior candidates and Snap's top three graded concept scores. Ember kept Snap in 1,247 cases, kept its own earlier label in 767, and picked a third concept in 238 (4.2 million input tokens and 1.6 million output tokens, about $0.85 at list prices).
-- **Derived data and similarity:** author profiles, author similarity, per-concept statistics, `work_concept_scores` (100,224 rows), `work_profiles` (7,113 works) and cross-author `work_similarity` (107,222 rows covering 99.3% of works, weighted 0.65 concept-score cosine + 0.20 Scripture-book cosine + 0.15 reading-profile similarity) were computed locally in DuckDB without further model calls.
+- **Derived data and similarity:** author profiles, author similarity, per-concept statistics, `work_concept_scores` (100,644 rows), `work_profiles` (7,113 works) and cross-author `work_similarity` (107,232 rows, weighted 0.65 concept-score cosine + 0.20 Scripture-book cosine + 0.15 reading-profile similarity) were computed locally in DuckDB without further model calls.
 
-The result is `puritas-ontology.duckdb`.
+Ember reassessed the 17 corrected works using the v5 rubric. A [passage review](../scripts/dedup/review.tsv) retained opponent labels only when refutation was a main purpose of the work. The resulting `puritas-ontology.duckdb` records the evidence in `edition_review`. Cost figures below describe the original runs.
 
 ## 4. Author biographies
 

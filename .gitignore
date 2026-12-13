@@ -3,5 +3,5 @@ dist/
 .astro/
 .generated/
 __pycache__/
-/databases/
+/databases
 *.duckdb

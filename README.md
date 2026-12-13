@@ -8,11 +8,15 @@ I built the subject ontology to give myself a way through the collection. For de
 
 An AI agent can follow the same process. Give it a question and it can use the ontology and Scripture index to build a shortlist, then check the summaries and passages to explain which sources are worth reading and why.
 
-This repository contains the Astro catalogue and its build scripts. [How the library was built](docs/how-it-was-built.md) explains each stage, the models used, and what the model work would have cost on the API. The [DuckDB release](https://github.com/alastairherd/puritas-ontology/releases/tag/v2.1.0) includes the full-text passage index, summaries, and subject classifications for local reading and analysis.
+This repository contains the Astro catalogue and its build scripts. [How the library was built](docs/how-it-was-built.md) explains each stage, the models used, and what the model work would have cost on the API. The [DuckDB release](https://github.com/alastairherd/puritas-ontology/releases/tag/v3.0.0) includes the full-text passage index, summaries, and subject classifications for local reading and analysis.
 
-The [structural deduplication trial](scripts/dedup/README.md) found overlapping exports in 17 EPUBs. Its corrected catalogue contains 365,751,895 words. The figures below describe the existing v2.1.0 release.
+Version 3.0.0 [corrects overlapping exports in 17 EPUBs](scripts/dedup/README.md) and restores 14,037 words from TCP. The 7,113 classified works contain 365,765,932 words. The full collection has 7,117 works, 1,459,377 passages and 142,831 sections.
 
-## From 393 million words to a shortlist
+Use all three databases from the same release. To look up an earlier passage citation, add `--original-ordinals` to the `passages` command. Section numbers in the 17 revised works have changed. See the [review decisions](scripts/dedup/review.tsv) for the passages behind their classifications.
+
+## From the collection to a shortlist
+
+The diagrams and ratios in this section illustrate the earlier edition, before the text corrections.
 
 The collection is too large to read straight through. Each layer of the library condenses the one beneath it. The summaries are about 1/66 the length of the source text, and the ontology reduces each work to about six labels. You can start with a subject label, use the summaries to choose what to read, and then go to the original passages.
 
@@ -44,14 +48,14 @@ The [table diagrams and runnable DuckDB example](docs/data-model/README.md) show
 
 | File | Size | Contents |
 | --- | ---: | --- |
-| [puritas.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v2.1.0/puritas.duckdb) | 1.67 GB | Catalogue, full-text passage index, completeness audit, and recovered gap material |
-| [puritas-summaries.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v2.1.0/puritas-summaries.duckdb) | 451.16 MB | Work and section summaries, themes, and Scripture references |
-| [puritas-ontology.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v2.1.0/puritas-ontology.duckdb) | 20.72 MB | Subject branches and concepts, work classifications, reading profiles, work similarity, and author profiles |
+| [puritas.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v3.0.0/puritas.duckdb) | 1.58 GB | Catalogue, full-text passage index, completeness audit, and recovered gap material |
+| [puritas-summaries.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v3.0.0/puritas-summaries.duckdb) | 438.05 MB | Work and section summaries, themes, and Scripture references |
+| [puritas-ontology.duckdb](https://github.com/alastairherd/puritas-ontology/releases/download/v3.0.0/puritas-ontology.duckdb) | 29.63 MB | Subject branches and concepts, work classifications, reading profiles, work similarity, and author profiles |
 
 Download all three with GitHub CLI, or use the individual links above.
 
 ```sh
-gh release download v2.1.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir ./databases
+gh release download v3.0.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir ./databases
 ```
 
 Open a file read-only with DuckDB. For example, using [uv](https://docs.astral.sh/uv/) and the DuckDB version used for the snapshot:
@@ -108,13 +112,13 @@ npm run build
 npm run preview
 ```
 
-`data:release` downloads the three pinned release assets, verifies their SHA-256 checksums, and exports the data Astro uses. It needs about 2.15 GB of temporary download space. If you have already downloaded the files, you can reuse them:
+`data:release` downloads the three pinned release assets, verifies their SHA-256 checksums, and exports the data Astro uses. It needs about 2.05 GB of temporary download space. If you have already downloaded the files, you can reuse them:
 
 ```sh
 npm run data:local -- --db-dir ./databases
 ```
 
-In the original Puritan Library workspace, the Astro checkout sits alongside the three databases, so `npm run data:local` finds them in its parent directory. Use `npm run dev` for development and `npm run build && npm run preview` to test the generated Pagefind index. Re-run the export and build to update the catalogue.
+`npm run data:local` looks in `databases/` first, then in the checkout’s parent directory. Use `npm run dev` for development and `npm run build && npm run preview` to test the generated Pagefind index. Re-run the export and build to update the catalogue.
 
 Astro renders the catalogue, author pages, and summaries into `dist/`. Work and section search use Pagefind, while Scripture lookup and catalogue filters run in the browser. The site includes source links and recovery notes. Each author page opens with a short biography drawn from that author's works in the library, with links to the works it cites. These come from `data/author-biographies.json`, which is generated and kept in the repository. A few biographies also include outside context that the model supplied, and the page labels it as unverified. For works with an EEBO source, the reading view displays the public Text Creation Partnership transcription and can jump to headings from the section summaries. Full-text search needs the downloaded database; see [Search the full text](#search-the-full-text).
 

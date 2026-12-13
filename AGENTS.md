@@ -4,14 +4,16 @@ Use the ontology to shortlist sources for the reader's question. Check work and 
 
 ## Set up the database tools
 
-From this repository's root, download the datasets from the [v2.1.0 release](https://github.com/alastairherd/puritas-ontology/releases/tag/v2.1.0) into `databases/`. If you already have them, pass `--db-dir PATH` before the subcommand. The commands use uv to run Python with DuckDB 2.0.1, open the databases read-only, and return JSON. The Astro site does not need to be running.
+From this repository's root, download the datasets from the [v3.0.0 release](https://github.com/alastairherd/puritas-ontology/releases/tag/v3.0.0) into `databases/`. If you already have them, pass `--db-dir PATH` before the subcommand. The commands use uv to run Python with DuckDB 2.0.1, open the databases read-only, and return JSON. The Astro site does not need to be running.
 
 ```sh
-gh release download v2.1.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir databases
+gh release download v3.0.0 --repo alastairherd/puritas-ontology --pattern '*.duckdb' --dir databases
 uv run --script scripts/query_library.py --help
 ```
 
 Only the ontology database is needed to list topics or shortlist works by subject, author, or form. Adding a Scripture filter uses the summaries database. Passage reading uses the corpus database, and the `book` command uses both the corpus and summaries.
+
+Keep the three databases on the same release. In v3.0.0, 17 works have revised passage and section numbers. For a passage citation from the earlier edition use `passages BOOK_ID --from ORDINAL --limit 1 --original-ordinals`. It reports the original text and current passage numbers. For old section references, check the heading and text again.
 
 ## Go from a question to the sources
 
@@ -40,7 +42,7 @@ Use the generated classifications and summaries to find candidates. Verify inter
 | --- | --- |
 | `puritas-ontology.duckdb` | `branches`, `concepts`, `works`, `work_concepts`, `work_concept_scores`, `work_facets`, `work_profiles`, `work_similarity`, `author_concepts`, `author_similarity` |
 | `puritas-summaries.duckdb` | `summaries`, `sections`, `book_scripture`, `section_scripture`, `book_themes` |
-| `puritas.duckdb` | `books`, `passages`, `book_completeness`, `book_gaps`, `gap_supplements` |
+| `puritas.duckdb` | `books`, `passages`, `book_completeness`, `book_gaps`, `gap_supplements`, `passage_map` |
 
 The summaries were written by Muse Ember 1.1 (high reasoning), which read each work in full (December 2026, prompt v4).
 - **`summaries`** has one row per work:

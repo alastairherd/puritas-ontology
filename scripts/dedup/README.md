@@ -2,6 +2,14 @@
 
 This is a local tool for the private Puritan Library workspace. It needs the original EPUBs, the three local databases, the root Python extractor and v4 index builder, and the matching DuckDB FTS extension in `.duckdb-extensions`. The public release alone lacks some of these inputs. The scripts never publish anything. Use a fresh output directory for each run.
 
+## Reviewed edition · v3.0.0
+
+The trial below documents intermediate results. After TCP recovery the 17 works contain 18,876,241 words. The released catalogue contains 365,765,932 words across 7,113 classified works. All 7,117 works together have 1,459,377 passages and 142,831 sections.
+
+[Review decisions](review.tsv) give the TCP identifiers, revised passage numbers and evidence for the 17 works. The review kept five opponent labels across four works. A passing disagreement alone was insufficient. For older passage citations use `passages BOOK_ID --from ORDINAL --limit 1 --original-ordinals` in the query tool.
+
+After verifying the recovery run, copy its corpus and summaries databases into a fresh edition’s `databases/` directory. Run `python "$scripts/adopt.py" "$out" "$edition"` with the recovery and edition directories. This checks the two copies, applies the reviewed decisions to a fresh ontology, recomputes derived counts and author similarities, and writes `SHA256SUMS`. The release includes the decisions in `edition_review`.
+
 ## Trial results
 
 The pilot used Adams on 2 Peter, Baxter’s *Christian Directory* and Gouge on Hebrews. All three passed exact reconstruction, mapped every text segment and agreed with the top-level TCP division counts. Across 7,117 files the trial corrected 17 and left the passage rows of 7,100 unchanged. The affected works went from 46,036,754 to 18,862,204 catalogue words. Across the 7,113 classified works, the total fell from 392,926,445 to 365,751,895. The full corpus has 1,459,322 passages.
@@ -100,10 +108,10 @@ The summary run uses the library's v4.2 and commentary v4.3c prompts with Muse E
 
 A second assessment applies the v5 rubric to the title page and the book and section summaries with the first classification withheld. The usual v5 aggregation and similarity builder runs against the new results. In the trial, the 17 revised works have source `ember_v5_trial`. The original Snap scores and rechecks for the other works are retained. Ember's confidence estimates need separate interpretation from Snap probabilities. `classifications.csv` compares the two readings and previous catalogue labels. The summaries and judgements are research aids. A matching quotation alone cannot establish the accuracy of every claim.
 
-The package needs the private workspace's pipeline scripts, its model configuration, and its saved v5 inputs. The existing library and public site continue to use the earlier release.
+The package needs the private workspace's pipeline scripts, its model configuration, and its saved v5 inputs. The reviewed edition adds the final classification step described above.
 
 ### Classification review
 
 The whole-book and rubric readings disagreed on Baxter’s main subject. In [A Christian Directory](https://drive.google.com/file/d/1E_JoYQcS41N2LJuYDCqx5c64SRbI3CE5/view), passages 1, 2 and 4, Baxter explains that he treats practical directions as answers to implied cases of conscience. The trial uses `conscience_casuistry` as primary and keeps `general_divinity` as secondary. This source review is bound to the passage text, is recorded in the audit, and has no assigned probability. The assessment scores are retained for comparison.
 
-For Prynne the rubric selected treatise on the strength of the chronological argument, while the whole-book reading favoured controversial tract. Lightfoot’s collected works include translations despite the overall original-English label. Vermigli’s region refers to the English readership of the translation. Treat those labels as provisional.
+For Prynne the rubric selected treatise on the strength of the chronological argument, while the whole-book reading favoured controversial tract. Lightfoot’s collected works include translations despite the overall original-English label. Vermigli’s region refers to the English readership of the translation. The final decisions are recorded in the review table above.

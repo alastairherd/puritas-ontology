@@ -20,11 +20,11 @@ import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 BIOGRAPHIES = ROOT / "data" / "author-biographies.json"
-RELEASE = "https://github.com/alastairherd/puritas-ontology/releases/download/v2.1.0/"
+RELEASE = "https://github.com/alastairherd/puritas-ontology/releases/download/v3.0.0/"
 DATABASES = {
-    "corpus": ("puritas.duckdb", "e75f54fb8ee3ee9bb688a721491f080ec441a46bd5ba2576aa805cbd608fcf3a"),
-    "summaries": ("puritas-summaries.duckdb", "c5adf9432bb719a70056613f06b3365f0d4ad4aaffcd1b6ce53d25c19295924c"),
-    "ontology": ("puritas-ontology.duckdb", "50737d139582be971b1f586cea5aa2b8decc39d94f7d829ece4405646ff42e26"),
+    "corpus": ("puritas.duckdb", "9577650a10f8dfc5a5244723dee07cd9d3952e2e07ae6b7f6e86d224f3a5b0d2"),
+    "summaries": ("puritas-summaries.duckdb", "2ff862e76e9329b17cc612d95bcc9b34ffba42474705a26344b4a330c9fa0e7d"),
+    "ontology": ("puritas-ontology.duckdb", "2a0985803326b27cda5116e4fe1770583a3eecce80aa76b586a84064a13775f7"),
 }
 
 
@@ -213,7 +213,7 @@ def export(directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db-dir", type=Path, default=ROOT.parent)
+    parser.add_argument("--db-dir", type=Path, default=ROOT / "databases" if (ROOT / "databases").is_dir() else ROOT.parent)
     parser.add_argument("--download", action="store_true")
     args = parser.parse_args()
     if args.download:
